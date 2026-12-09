@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>YeniYol</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12080D">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#12080D;--card:#1E1017;--card2:#2A1621;--line:#3A2430;--text:#F5EDEF;--mute:#B7A3AB;--acc:#B03A5B;--acc2:#E56F8F;--err:#FF9AB0;color-scheme:dark}
+:root[data-theme=black]{--bg:#000;--card:#161618;--card2:#232427;--line:#3A3C40;--mute:#A8ACB2;--acc:#6A6F77;--acc2:#C9CDD3}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 'DM Sans',system-ui,sans-serif}
+.app{max-width:430px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 110px}
+h1{font-size:26px;line-height:1.2;margin:4px 0 16px;font-weight:700}
+h2{font-size:18px;margin:24px 0 12px}
+p{margin:0}
+.hidden{display:none!important}
+.l{display:block;font-weight:600;font-size:13px;color:var(--mute);margin-bottom:8px}
+.f{width:100%;min-height:48px;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit}
+textarea.f{padding:12px 14px;min-height:96px;resize:vertical}
+.f:focus-visible,button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.fld{margin-bottom:18px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--err);font-size:13px;min-height:18px;margin-top:6px}
+.info{color:var(--acc2);font-size:13px;margin:0 0 12px}
+.meta{color:var(--mute);font-size:13px}
+.btn{min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 15px 'DM Sans',sans-serif;cursor:pointer;padding:0 16px}
+.btn.p{background:var(--acc);border-color:var(--acc)}
+:root[data-theme=black] .btn.p{background:linear-gradient(180deg,#8E939B,#585C64);border-color:#8E939B}
+.btn:disabled{opacity:.6;cursor:default}
+.btns{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.chip.on{display:inline-flex;align-items:center;background:var(--acc);border-color:var(--acc);cursor:default}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card2);color:var(--text);font-weight:600}
+.knob{flex:none;width:46px;height:28px;border-radius:14px;background:#5A3544;position:relative;transition:background .15s}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:transform .15s}
+:root[data-theme=black] .knob{background:#4A4C50}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;width:100%;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.sw small{display:block;color:var(--mute)}
+.sw[aria-checked=true] .knob,.tg[aria-checked=true] .knob{background:var(--acc2)}
+.sw[aria-checked=true] .knob::after,.tg[aria-checked=true] .knob::after{transform:translateX(18px)}
+.tg{display:inline-flex;align-items:center;gap:10px;min-height:44px;background:none;border:0;padding:0;color:var(--text);font:600 14px 'DM Sans',sans-serif;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;color:var(--mute);font-size:13px}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.ulink{background:none;border:0;color:var(--text);font:600 13px 'DM Sans',sans-serif;padding:0;min-height:32px;cursor:pointer;text-decoration:underline}
+.brand{display:flex;align-items:center;gap:10px;margin:calc(-20px - env(safe-area-inset-top,0px)) -20px 16px;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 14px;border-bottom:1px solid var(--line);font-size:18px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--acc2),var(--acc));display:grid;place-items:center;font-weight:700}
+.logo.big{width:56px;height:56px;border-radius:16px;font-size:26px;margin-bottom:12px}
+:root[data-theme=black] .logo{background:linear-gradient(135deg,#C9CDD3,#5A5E66)}
+.authbox{padding-top:32px}
+.note{background:var(--card2);border-radius:14px;padding:14px 16px;color:var(--mute);margin-bottom:20px}
+.note b{display:block;color:var(--text);margin-bottom:4px}
+.cov{height:140px;background:linear-gradient(135deg,#6E2440,#3A1B29) center/cover;position:relative;margin:0 -20px}
+:root[data-theme=black] .cov{background-color:#2A2B2E;background-image:linear-gradient(135deg,#4A4C50,#1C1D20)}
+.covb{position:absolute;right:8px;bottom:8px;min-height:36px;padding:0 12px;border-radius:10px;border:0;background:rgba(18,8,13,.75);color:var(--text);font:600 12px 'DM Sans',sans-serif;cursor:pointer}
+.pf{display:flex;flex-direction:column;align-items:center;margin:-56px 0 20px;text-align:center}
+.pfp{position:relative;width:112px;height:112px;border-radius:50%;border:4px solid var(--bg);background:var(--acc);color:var(--text);font-size:44px;font-weight:700;overflow:hidden;padding:0;cursor:pointer;display:grid;place-items:center}
+.pfp img{width:100%;height:100%;object-fit:cover;display:block}
+.pfp .cam{position:absolute;left:0;right:0;bottom:0;background:rgba(18,8,13,.75);font:600 12px 'DM Sans',sans-serif;padding:4px 0;font-style:normal}
+.pfn{font-size:20px;font-weight:700;margin:12px 0 2px}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:12px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.sc.lead{border-color:var(--acc2)}
+.sc small{display:block;color:var(--mute);font-weight:600}
+.sc b{display:block;font-size:22px;margin:2px 0}
+.sc span{color:var(--mute);font-size:12px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:flex-end;background:var(--bg);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:4}
+.nav button{background:none;border:0;color:var(--mute);font:600 12px 'DM Sans',sans-serif;flex:1;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.nav button[aria-current=true]{color:var(--acc2)}
+.nav .ic{font-size:20px;line-height:1}
+.priv h2{font-size:16px;margin:18px 0 6px}.priv p{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:#12080D;padding:12px 18px;border-radius:12px;font-weight:600;max-width:90%;z-index:9}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="brand hidden" id="hdr"><span class="logo" aria-hidden="true">Y</span><b>YeniYol</b></header>
+
+<section id="v-auth">
+ <div class="authbox">
+  <span class="logo big" aria-hidden="true">Y</span>
+  <h1>YeniYol</h1>
+  <p class="meta" style="margin-bottom:18px">Yeni insanlar, yeni hikâyeler.</p>
+  <div class="seg" id="aTabs"><button type="button" data-m="login" aria-pressed="true">Giriş yap</button><button type="button" data-m="register" aria-pressed="false">Kayıt ol</button></div>
+  <div class="row fld hidden" id="aNameW"><div><label class="l" for="aFirst">Ad</label><input class="f" id="aFirst" maxlength="30" autocomplete="given-name"></div><div><label class="l" for="aLast">Soyad</label><input class="f" id="aLast" maxlength="30" autocomplete="family-name"></div></div>
+  <div class="fld"><label class="l" for="aMail">E-posta</label><input class="f" id="aMail" type="email" autocomplete="email" autocapitalize="none"></div>
+  <div class="fld hidden" id="aUserW"><label class="l" for="aUser">Kullanıcı adı</label><input class="f" id="aUser" maxlength="20" autocomplete="username" autocapitalize="none"></div>
+  <div class="fld" id="aPassW"><label class="l" for="aPass">Şifre</label><input class="f" id="aPass" type="password" autocomplete="current-password"></div>
+  <div class="hidden" id="aLegal"><label class="chk"><input type="checkbox" id="aAge"><span>18 yaşından büyük olduğumu onaylıyorum.</span></label><label class="chk"><input type="checkbox" id="aKv"><span>Gizlilik ve KVKK aydınlatma metnini okudum, kabul ediyorum.</span></label><button type="button" class="ulink" id="aPrivBtn">Metni oku</button></div>
+  <div class="fld hidden" id="aIntW" style="margin-top:12px"><span class="l">İlgi alanların</span><div class="chips" id="aInts"></div></div>
+  <div class="info" id="aInfo"></div>
+  <div class="err" id="aErr" role="alert"></div>
+  <button class="btn p" id="aGo" type="button" style="width:100%;margin-top:8px">Giriş yap</button>
+  <p style="text-align:center;margin-top:12px"><button type="button" class="ulink" id="aForgot">Şifremi unuttum</button></p>
+ </div>
+</section>
+
+<section id="v-priv" class="hidden priv"><button class="btn" id="privBack" type="button" style="padding:0 18px">Geri</button><h1 style="margin-top:12px">Gizlilik ve KVKK</h1><p>Bu metin bir taslaktır. Yayına almadan önce bir hukukçuya gözden geçirtilmelidir.</p>
+<h2>Veri sorumlusu</h2><p>[Veri sorumlusunun adı ve iletişim e-postası]</p>
+<h2>İşlenen veriler</h2><p>E-posta, kullanıcı adı, ad, soyad, yaş, profil ve kapak fotoğrafı, biyografi, ilgi alanları, etkinlik, grup ve mesaj bilgileri.</p>
+<h2>Konum</h2><p>Konum izni verirsen yalnızca bulunduğun şehri belirlemek için kullanılır. Konumun kaydedilmez ve başka kullanıcılarla paylaşılmaz.</p>
+<h2>Amaç ve saklama</h2><p>Hizmetin sunulması, güvenliğin sağlanması ve kötüye kullanımın önlenmesi. Veriler güvenli bir sunucuda (Supabase, Frankfurt) saklanır.</p>
+<h2>Haklarınız</h2><p>KVKK madde 11 kapsamında verilerine erişme, düzeltme, silme ve itiraz etme hakkına sahipsin.</p>
+<h2>Yaş sınırı</h2><p>Uygulama 18 yaş ve üzeri kullanıcılar içindir.</p></section>
+
+<section id="v-recov" class="hidden"><div class="authbox"><h1>Yeni şifre belirle</h1>
+ <div class="fld"><label class="l" for="rNew">Yeni şifre</label><input class="f" id="rNew" type="password" autocomplete="new-password"></div>
+ <div class="err" id="rErr" role="alert"></div><button class="btn p" id="rGo" type="button" style="width:100%">Şifreyi kaydet</button></div></section>
+
+<section id="v-home" class="hidden">
+ <h1 id="hello">Merhaba</h1>
+ <div class="note"><b>Hesabın hazır</b>Etkinlikler, arkadaşlar, mesajlar ve gruplar sıradaki adımlarda bu hesaba bağlanacak. Şimdilik profilini tamamlayabilirsin.</div>
+ <button class="btn p" id="goMe" type="button" style="width:100%">Profilime git</button>
+</section>
+
+<section id="v-me" class="hidden">
+ <button class="tg" id="thBtn" type="button" role="switch" aria-checked="false"><span class="knob" aria-hidden="true"></span><span>Karanlık</span></button>
+ <div class="top"><h1 id="meName"></h1><button class="btn" id="logout" type="button">Çıkış yap</button></div>
+ <input type="file" id="covFile" accept="image/*" class="hidden"><input type="file" id="pfFile" accept="image/*" class="hidden">
+ <div class="cov" id="pfCov"><button class="covb" id="covBtn" type="button">Kapağı değiştir</button></div>
+ <div class="pf"><button class="pfp" id="pfBtn" type="button" aria-label="Profil resmini değiştir"><span id="pfImg"></span><i class="cam" aria-hidden="true">Değiştir</i></button><p class="pfn" id="pfFull"></p>
+  <div class="scores"><div class="sc"><small>Üyelik puanı</small><b>—</b><span>Henüz puan yok</span></div><div class="sc lead"><small>Liderlik puanı</small><b>—</b><span>Henüz puan yok</span></div></div></div>
+ <button class="btn" id="pfEdit" type="button" style="width:100%;margin-bottom:20px">Profili düzenle</button>
+ <div id="pfInfo"></div>
+ <button class="sw" id="histSw" type="button" role="switch" aria-checked="true"><span>Etkinliklerim herkese görünsün<small>Kapalıysa yaklaşan ve geçmiş etkinliklerini sadece sen görürsün</small></span><span class="knob"></span></button>
+</section>
+
+<section id="v-edit" class="hidden">
+ <h1>Profili düzenle</h1>
+ <div class="row fld"><div><label class="l" for="eFirst">Ad</label><input class="f" id="eFirst" maxlength="30"></div><div><label class="l" for="eLast">Soyad</label><input class="f" id="eLast" maxlength="30"></div></div>
+ <div class="fld"><label class="l" for="eAge">Yaş</label><input class="f" id="eAge" type="number" inputmode="numeric" min="18" max="99"></div>
+ <div class="fld"><label class="l" for="eBio">Biyografi</label><textarea class="f" id="eBio" maxlength="200" placeholder="Kendini birkaç cümleyle anlat"></textarea></div>
+ <div class="fld"><span class="l">İlgi alanları</span><div class="chips" id="eInts"></div></div>
+ <div class="err" id="eErr" role="alert"></div>
+ <div class="btns" style="margin-top:12px"><button class="btn" id="eCancel" type="button">Vazgeç</button><button class="btn p" id="eSave" type="button">Kaydet</button></div>
+</section>
+</main>
+
+<nav class="nav hidden" id="nav" aria-label="Ana menü">
+ <button type="button" data-t="home"><span class="ic" aria-hidden="true">⌕</span>Keşfet</button>
+ <button type="button" data-t="me"><span class="ic" aria-hidden="true">☺</span>Profilim</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
+<script>
+(function(){
+// Bu iki değer herkese açık olacak şekilde tasarlandı. Güvenliği veritabanındaki RLS kuralları sağlar.
+var CFG={url:'https://dmfxqmhxytzqvuphrsjp.supabase.co',key:'sb_publishable_iJxSNBnmzgZ6Lp2XSjdXzg_i1JILp1g'};
+var sb=supabase.createClient(CFG.url,CFG.key);
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(t){var el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);setTimeout(function(){el.remove()},2400)}
+var CATS=['Sosyalleşme','Spor','Sanat','Müzik','Yemek','Doğa','Oyun'];
+var VIEWS=['v-auth','v-priv','v-recov','v-home','v-me','v-edit'],NAVV={'v-home':'home','v-me':'me','v-edit':'me'};
+var me=null,prof=null,mode='login',rInts=[],eInts=[],lastV='v-auth';
+
+function show(id){lastV=id;VIEWS.forEach(function(v){$(v).classList.toggle('hidden',v!==id)});var app=!!NAVV[id];$('hdr').classList.toggle('hidden',!app);$('nav').classList.toggle('hidden',!app);
+ [].forEach.call(document.querySelectorAll('[data-t]'),function(b){b.setAttribute('aria-current',b.getAttribute('data-t')===NAVV[id])});window.scrollTo(0,0)}
+function chips(el,sel,attr){el.innerHTML=CATS.map(function(c){return '<button type="button" class="chip" '+attr+'="'+c+'" aria-pressed="'+(sel.indexOf(c)>-1)+'">'+c+'</button>'}).join('')}
+function toggle(arr,c){var i=arr.indexOf(c);if(i>-1)arr.splice(i,1);else arr.push(c)}
+function trErr(e){var m=((e&&e.message)||'').toLowerCase(),c=((e&&e.code)||'').toLowerCase();
+ if(m.indexOf('invalid login')>-1)return 'E-posta veya şifre hatalı.';
+ if(m.indexOf('not confirmed')>-1)return 'E-postanı doğrulaman gerekiyor. Gelen kutunu kontrol et.';
+ if(m.indexOf('already registered')>-1||m.indexOf('already been registered')>-1)return 'Bu e-posta zaten kayıtlı. Giriş yapmayı dene.';
+ if(m.indexOf('rate limit')>-1||c.indexOf('rate_limit')>-1||m.indexOf('too many')>-1)return 'Çok sık denedin. Biraz bekleyip tekrar dene.';
+ if(m.indexOf('database error saving new user')>-1)return 'Kayıt tamamlanamadı. Kullanıcı adı alınmış ya da geçersiz olabilir.';
+ if(m.indexOf('password')>-1&&m.indexOf('characters')>-1)return 'Şifre en az 6 karakter olmalı.';
+ if(m.indexOf('failed to fetch')>-1||m.indexOf('network')>-1)return 'Bağlantı kurulamadı. İnternetini kontrol et.';
+ return 'Bir sorun oluştu. Biraz sonra tekrar dene.'}
+
+/* ---- Giriş / Kayıt ---- */
+function setMode(m){mode=m;var r=m==='register',f=m==='forgot';
+ $('aNameW').classList.toggle('hidden',!r);$('aUserW').classList.toggle('hidden',!r);$('aLegal').classList.toggle('hidden',!r);$('aIntW').classList.toggle('hidden',!r);
+ $('aPassW').classList.toggle('hidden',f);$('aForgot').classList.toggle('hidden',m!=='login');$('aTabs').classList.toggle('hidden',f);
+ $('aGo').textContent=r?'Kayıt ol':f?'Bağlantı gönder':'Giriş yap';$('aPass').autocomplete=r?'new-password':'current-password';$('aErr').textContent='';
+ [].forEach.call($('aTabs').children,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-m')===m)});chips($('aInts'),rInts,'data-r')}
+$('aTabs').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(m){$('aInfo').textContent='';setMode(m)}});
+$('aInts').addEventListener('click',function(e){var c=e.target.getAttribute('data-r');if(c){toggle(rInts,c);chips($('aInts'),rInts,'data-r')}});
+$('aForgot').onclick=function(){$('aInfo').textContent='';setMode('forgot')};
+$('aPrivBtn').onclick=function(){show('v-priv')};$('privBack').onclick=function(){show('v-auth')};
+$('aPass').addEventListener('keydown',function(e){if(e.key==='Enter')$('aGo').click()});
+
+$('aGo').onclick=async function(){
+ var er=$('aErr'),btn=$('aGo'),mail=$('aMail').value.trim().toLowerCase(),pw=$('aPass').value;er.textContent='';$('aInfo').textContent='';
+ btn.disabled=true;
+ try{
+  if(mode==='forgot'){
+   if(!mail){er.textContent='E-postanı yaz.';return}
+   var r0=await sb.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});if(r0.error)throw r0.error;
+   setMode('login');$('aInfo').textContent='Şifre yenileme bağlantısı e-postana gönderildi.';return}
+  if(mode==='login'){
+   if(!mail||!pw){er.textContent='E-posta ve şifreyi yaz.';return}
+   var r1=await sb.auth.signInWithPassword({email:mail,password:pw});if(r1.error)throw r1.error;await enter(r1.data.user);return}
+  var fn=$('aFirst').value.trim(),ln=$('aLast').value.trim(),u=$('aUser').value.trim();
+  if(!fn||!ln||!mail||!u||!pw){er.textContent='Tüm alanları doldur.';return}
+  if(!/^\S+@\S+\.\S+$/.test(mail)){er.textContent='Geçerli bir e-posta yaz.';return}
+  if(!/^[A-Za-z0-9_.çğıöşüÇĞİÖŞÜ]{3,20}$/.test(u)){er.textContent='Kullanıcı adı 3–20 karakter olmalı; harf, rakam, nokta ve alt çizgi kullanabilirsin.';return}
+  if(pw.length<6){er.textContent='Şifre en az 6 karakter olmalı.';return}
+  if(!rInts.length){er.textContent='En az bir ilgi alanı seç.';return}
+  if(!$('aAge').checked||!$('aKv').checked){er.textContent='Devam etmek için 18 yaş ve KVKK onaylarını işaretle.';return}
+  var av=await sb.rpc('username_available',{p:u});if(av.error)throw av.error;
+  if(!av.data){er.textContent='Bu kullanıcı adı alınmış.';return}
+  var r2=await sb.auth.signUp({email:mail,password:pw,options:{data:{username:u,first_name:fn,last_name:ln,interests:rInts},emailRedirectTo:location.origin+location.pathname}});
+  if(r2.error)throw r2.error;
+  if(r2.data.session){await enter(r2.data.user)}else{setMode('login');$('aInfo').textContent='Kayıt tamam. E-postana gelen bağlantıyla hesabını doğrula, sonra giriş yap.'}
+ }catch(e){er.textContent=trErr(e)}finally{btn.disabled=false}
+};
+
+$('rGo').onclick=async function(){
+ var pw=$('rNew').value,er=$('rErr');er.textContent='';if(pw.length<6){er.textContent='Şifre en az 6 karakter olmalı.';return}
+ $('rGo').disabled=true;
+ try{var r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error;history.replaceState(null,'',location.pathname);toast('Şifren güncellendi');await enter(r.data.user)}
+ catch(e){er.textContent=trErr(e)}finally{$('rGo').disabled=false}};
+
+/* ---- Oturum ---- */
+async function enter(user){
+ me=user;var r=await sb.from('profiles').select('*').eq('id',user.id).single();
+ if(r.error||!r.data){await sb.auth.signOut();$('aErr').textContent='Profil yüklenemedi. Tekrar giriş yapmayı dene.';show('v-auth');return}
+ prof=r.data;$('aPass').value='';render();show('v-home')}
+function render(){
+ $('hello').textContent='Merhaba, '+(prof.first_name||prof.username);$('meName').textContent=prof.username;
+ var n=((prof.first_name||'')+' '+(prof.last_name||'')).trim();$('pfFull').textContent=n?(prof.age?n+', '+prof.age:n):'Henüz isim eklenmedi';
+ $('pfImg').innerHTML=prof.photo_url?'<img alt="Profil resmi" src="'+esc(prof.photo_url)+'">':'<span aria-hidden="true">'+esc(prof.username.charAt(0).toUpperCase())+'</span>';
+ $('pfCov').style.backgroundImage=prof.cover_url?'url("'+prof.cover_url.replace(/"/g,'%22')+'")':'';
+ $('pfInfo').innerHTML=(prof.bio?'<span class="l">Hakkında</span><p style="margin-bottom:20px">'+esc(prof.bio)+'</p>':'')+(prof.interests&&prof.interests.length?'<span class="l">İlgi alanları</span><div class="chips" style="margin-bottom:24px">'+prof.interests.map(function(c){return '<span class="chip on">'+esc(c)+'</span>'}).join('')+'</div>':'');
+ $('histSw').setAttribute('aria-checked',prof.events_public?'true':'false')}
+
+/* ---- Profil ---- */
+$('goMe').onclick=function(){show('v-me')};
+$('nav').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b)show(b.getAttribute('data-t')==='me'?'v-me':'v-home')});
+$('logout').onclick=async function(){await sb.auth.signOut();me=null;prof=null;setMode('login');show('v-auth')};
+$('pfEdit').onclick=function(){$('eFirst').value=prof.first_name||'';$('eLast').value=prof.last_name||'';$('eAge').value=prof.age||'';$('eBio').value=prof.bio||'';eInts=(prof.interests||[]).slice();chips($('eInts'),eInts,'data-e');$('eErr').textContent='';show('v-edit')};
+$('eInts').addEventListener('click',function(e){var c=e.target.getAttribute('data-e');if(c){toggle(eInts,c);chips($('eInts'),eInts,'data-e')}});
+$('eCancel').onclick=function(){show('v-me')};
+$('eSave').onclick=async function(){
+ var a=$('eAge').value.trim(),er=$('eErr');er.textContent='';
+ if(a&&!(/^\d+$/.test(a)&&+a>=18&&+a<=99)){er.textContent='Yaşını 18 ile 99 arasında bir sayı olarak yaz.';return}
+ $('eSave').disabled=true;
+ try{var r=await sb.from('profiles').update({first_name:$('eFirst').value.trim(),last_name:$('eLast').value.trim(),age:a?+a:null,bio:$('eBio').value.trim(),interests:eInts}).eq('id',me.id).select().single();
+  if(r.error)throw r.error;prof=r.data;render();show('v-me');toast('Profil kaydedildi')}
+ catch(e){er.textContent=trErr(e)}finally{$('eSave').disabled=false}};
+$('histSw').onclick=async function(){var v=!prof.events_public;var r=await sb.from('profiles').update({events_public:v}).eq('id',me.id);
+ if(r.error){toast(trErr(r.error));return}prof.events_public=v;render();toast(v?'Etkinliklerin herkese açık':'Etkinliklerin sadece sana görünür')};
+
+function img2blob(f,w,h){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var c=document.createElement('canvas');c.width=w;c.height=h;var k=Math.max(w/im.width,h/im.height),dw=im.width*k,dh=im.height*k;c.getContext('2d').drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);c.toBlob(function(b){b?res(b):rej(new Error('resim'))},'image/jpeg',.82)};im.src=r.result};r.readAsDataURL(f)})}
+async function upload(file,bucket,name,col,w,h){
+ if(!file)return;
+ try{var b=await img2blob(file,w,h),path=me.id+'/'+name+'.jpg';
+  var up=await sb.storage.from(bucket).upload(path,b,{upsert:true,contentType:'image/jpeg'});if(up.error)throw up.error;
+  var url=sb.storage.from(bucket).getPublicUrl(path).data.publicUrl+'?v='+Date.now(),o={};o[col]=url;
+  var r=await sb.from('profiles').update(o).eq('id',me.id).select().single();if(r.error)throw r.error;prof=r.data;render();toast('Resim güncellendi')}
+ catch(e){toast('Resim yüklenemedi')}}
+$('pfBtn').onclick=function(){$('pfFile').click()};$('covBtn').onclick=function(){$('covFile').click()};
+$('pfFile').addEventListener('change',function(){upload(this.files[0],'avatars','avatar','photo_url',256,256);this.value=''});
+$('covFile').addEventListener('change',function(){upload(this.files[0],'covers','cover','cover_url',800,300);this.value=''});
+
+function setTheme(on){if(on)document.documentElement.setAttribute('data-theme','black');else document.documentElement.removeAttribute('data-theme');$('thBtn').setAttribute('aria-checked',on?'true':'false')}
+$('thBtn').onclick=function(){var on=this.getAttribute('aria-checked')!=='true';setTheme(on);try{localStorage.setItem('yeniyol_theme',on?'1':'0')}catch(e){}};
+
+/* ---- Başlangıç ---- */
+(async function boot(){
+ var th='';try{th=localStorage.getItem('yeniyol_theme')||''}catch(e){}setTheme(th==='1');
+ var recov=/type=recovery/.test(location.hash);setMode('login');
+ sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY')show('v-recov');else if(ev==='SIGNED_OUT'&&lastV!=='v-auth'&&lastV!=='v-priv'){me=null;show('v-auth')}});
+ var s=await sb.auth.getSession();
+ if(recov){show('v-recov');return}
+ if(s.data&&s.data.session)await enter(s.data.session.user);else show('v-auth');
+})();
+})();
+</script>
+</body>
+</html>
