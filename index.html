@@ -76,6 +76,37 @@ textarea.f{padding:12px 14px;min-height:96px;resize:vertical}
 .nav .ic{font-size:20px;line-height:1}
 .priv h2{font-size:16px;margin:18px 0 6px}.priv p{color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:#12080D;padding:12px 18px;border-radius:12px;font-weight:600;max-width:90%;z-index:9}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.chips.scroll .chip{flex:none}
+.sec h2{margin:20px 0 4px}.sec p{margin:0 0 12px}
+.hrow{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.hrow .tile{flex:0 0 200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;color:var(--text);font:inherit}
+.ti{aspect-ratio:4/3;display:grid;place-items:center;font-size:44px;background:var(--card2);border-radius:12px}
+.tag{align-self:flex-start;background:var(--card2);color:var(--acc2);padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.tile h3{margin:0;font-size:16px;line-height:1.25}
+.m{margin:0;color:var(--mute);font-size:13px}
+.tf{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid var(--line);gap:6px;font-size:13px}
+.more{color:var(--acc2);font-weight:600}
+.empty{color:var(--mute);padding:16px 0;grid-column:1/-1}
+.evc{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.evi{height:140px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,#6E2440,#3A1B29)}
+:root[data-theme=black] .evi{background:linear-gradient(135deg,#4A4C50,#1C1D20)}
+.evc .bd{padding:16px}
+.cnt{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:12px}
+.bar{height:6px;background:var(--card2);border-radius:3px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--acc2)}
+.mem{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--text);font:inherit;text-align:left}
+button.mrow{cursor:pointer}
+.mrow small{display:block;color:var(--mute)}
+.mrow i{font-style:normal;color:var(--acc2);font-size:13px;margin-left:auto}
+.mrow>span:not(.av){flex:1;min-width:0}
+.av{width:40px;height:40px;flex:none;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-weight:700;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.nav .plus{width:48px;height:48px;border-radius:14px;background:var(--acc);display:grid;place-items:center;font-size:26px;margin-top:-18px}
+:root[data-theme=black] .nav .plus{background:linear-gradient(180deg,#8E939B,#585C64)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -115,10 +146,31 @@ textarea.f{padding:12px 14px;min-height:96px;resize:vertical}
  <div class="err" id="rErr" role="alert"></div><button class="btn p" id="rGo" type="button" style="width:100%">Şifreyi kaydet</button></div></section>
 
 <section id="v-home" class="hidden">
- <h1 id="hello">Merhaba</h1>
- <div class="note"><b>Hesabın hazır</b>Etkinlikler, arkadaşlar, mesajlar ve gruplar sıradaki adımlarda bu hesaba bağlanacak. Şimdilik profilini tamamlayabilirsin.</div>
- <button class="btn p" id="goMe" type="button" style="width:100%">Profilime git</button>
+ <h1>Keşfet</h1>
+ <div id="locBox"></div>
+ <input class="f" id="q" aria-label="Ara" placeholder="Etkinlik veya mekan ara" autocomplete="off" style="margin-bottom:12px">
+ <div class="row" style="margin-bottom:12px"><select class="f" id="city" aria-label="Şehir"></select><select class="f" id="dist" aria-label="İlçe"></select></div>
+ <div class="chips scroll" id="fcats"></div><div class="chips scroll" id="fsubs" style="margin-top:8px"></div>
+ <div class="sec hidden" id="sBig"><h2>Şehrin büyük etkinlikleri</h2><p class="meta">Konserler ve şehir buluşmaları</p></div><div class="hrow hidden" id="gBig"></div>
+ <div class="sec hidden" id="sNew"><h2>Yeniyim</h2><p class="meta">Şehre yeni mi geldin? Tanışma buluşmalarına katıl</p></div><div class="hrow hidden" id="gNew"></div>
+ <h2 style="margin-top:20px">Keşfedilecek etkinlikler</h2><p class="meta" id="count"></p><div class="grid" id="gHome"></div>
 </section>
+
+<section id="v-create" class="hidden">
+ <h1>Etkinlik oluştur</h1>
+ <div class="fld"><label class="l" for="cTitle">Etkinlik adı</label><input class="f" id="cTitle" maxlength="60" autocomplete="off"></div>
+ <div class="fld"><span class="l">Kategori</span><div class="chips" id="cCats"></div></div>
+ <div class="fld"><label class="l" for="cSub">Alt başlık</label><select class="f" id="cSub"></select></div>
+ <div class="row fld"><div><label class="l" for="cDate">Tarih</label><input class="f" type="date" id="cDate"></div><div><label class="l" for="cTime">Saat</label><input class="f" type="time" id="cTime"></div></div>
+ <div class="row fld"><div><label class="l" for="cCity">İl</label><select class="f" id="cCity"></select></div><div><label class="l" for="cDist">İlçe</label><select class="f" id="cDist"></select></div></div>
+ <div class="fld"><label class="l" for="cVenue">Mekan veya adres</label><input class="f" id="cVenue" maxlength="80" autocomplete="off" placeholder="Örn. Çamlık Parkı"></div>
+ <div class="fld"><label class="l" for="cCap">Kontenjan</label><input class="f" type="number" id="cCap" min="1" max="5000" inputmode="numeric"></div>
+ <div class="fld"><label class="l" for="cDesc">Açıklama</label><textarea class="f" id="cDesc" maxlength="400"></textarea></div>
+ <div class="err" id="cErr" role="alert"></div>
+ <button class="btn p" id="cGo" type="button" style="width:100%;margin-top:8px">Yayınla</button>
+</section>
+
+<section id="v-detail" class="hidden"><button class="btn" id="dBack" type="button" style="padding:0 18px">Geri</button><div id="dCard" style="margin-top:16px"></div></section>
 
 <section id="v-me" class="hidden">
  <button class="tg" id="thBtn" type="button" role="switch" aria-checked="false"><span class="knob" aria-hidden="true"></span><span>Karanlık</span></button>
@@ -130,6 +182,8 @@ textarea.f{padding:12px 14px;min-height:96px;resize:vertical}
  <button class="btn" id="pfEdit" type="button" style="width:100%;margin-bottom:20px">Profili düzenle</button>
  <div id="pfInfo"></div>
  <button class="sw" id="histSw" type="button" role="switch" aria-checked="true"><span>Etkinliklerim herkese görünsün<small>Kapalıysa yaklaşan ve geçmiş etkinliklerini sadece sen görürsün</small></span><span class="knob"></span></button>
+<h2>Takvimim</h2><div id="pfAgenda"></div>
+ <h2>Geçmiş etkinlikler</h2><div id="pfHist"></div>
 </section>
 
 <section id="v-edit" class="hidden">
@@ -145,6 +199,7 @@ textarea.f{padding:12px 14px;min-height:96px;resize:vertical}
 
 <nav class="nav hidden" id="nav" aria-label="Ana menü">
  <button type="button" data-t="home"><span class="ic" aria-hidden="true">⌕</span>Keşfet</button>
+ <button type="button" data-t="create"><span class="plus" aria-hidden="true">+</span>Oluştur</button>
  <button type="button" data-t="me"><span class="ic" aria-hidden="true">☺</span>Profilim</button>
 </nav>
 
@@ -158,7 +213,7 @@ var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(t){var el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);setTimeout(function(){el.remove()},2400)}
 var CATS=['Sosyalleşme','Spor','Sanat','Müzik','Yemek','Doğa','Oyun'];
-var VIEWS=['v-auth','v-priv','v-recov','v-home','v-me','v-edit'],NAVV={'v-home':'home','v-me':'me','v-edit':'me'};
+var VIEWS=['v-auth','v-priv','v-recov','v-home','v-create','v-detail','v-me','v-edit'],NAVV={'v-home':'home','v-detail':'home','v-create':'create','v-me':'me','v-edit':'me'};
 var me=null,prof=null,mode='login',rInts=[],eInts=[],lastV='v-auth';
 
 function show(id){lastV=id;VIEWS.forEach(function(v){$(v).classList.toggle('hidden',v!==id)});var app=!!NAVV[id];$('hdr').classList.toggle('hidden',!app);$('nav').classList.toggle('hidden',!app);
@@ -172,6 +227,9 @@ function trErr(e){var m=((e&&e.message)||'').toLowerCase(),c=((e&&e.code)||'').t
  if(m.indexOf('rate limit')>-1||c.indexOf('rate_limit')>-1||m.indexOf('too many')>-1)return 'Çok sık denedin. Biraz bekleyip tekrar dene.';
  if(m.indexOf('database error saving new user')>-1)return 'Kayıt tamamlanamadı. Kullanıcı adı alınmış ya da geçersiz olabilir.';
  if(m.indexOf('password')>-1&&m.indexOf('characters')>-1)return 'Şifre en az 6 karakter olmalı.';
+ if(m.indexOf('kontenjan')>-1)return 'Kontenjan dolu.';
+ if(m.indexOf('sona erdi')>-1)return 'Etkinlik sona erdi.';
+ if(m.indexOf('row-level security')>-1)return 'Bu işlem için yetkin yok ya da etkinlik tarihi geçmiş.';
  if(m.indexOf('failed to fetch')>-1||m.indexOf('network')>-1)return 'Bağlantı kurulamadı. İnternetini kontrol et.';
  return 'Bir sorun oluştu. Biraz sonra tekrar dene.'}
 
@@ -223,9 +281,9 @@ $('rGo').onclick=async function(){
 async function enter(user){
  me=user;var r=await sb.from('profiles').select('*').eq('id',user.id).single();
  if(r.error||!r.data){await sb.auth.signOut();$('aErr').textContent='Profil yüklenemedi. Tekrar giriş yapmayı dene.';show('v-auth');return}
- prof=r.data;$('aPass').value='';render();show('v-home')}
+ prof=r.data;$('aPass').value='';render();await afterLogin()}
 function render(){
- $('hello').textContent='Merhaba, '+(prof.first_name||prof.username);$('meName').textContent=prof.username;
+ $('meName').textContent=prof.username;
  var n=((prof.first_name||'')+' '+(prof.last_name||'')).trim();$('pfFull').textContent=n?(prof.age?n+', '+prof.age:n):'Henüz isim eklenmedi';
  $('pfImg').innerHTML=prof.photo_url?'<img alt="Profil resmi" src="'+esc(prof.photo_url)+'">':'<span aria-hidden="true">'+esc(prof.username.charAt(0).toUpperCase())+'</span>';
  $('pfCov').style.backgroundImage=prof.cover_url?'url("'+prof.cover_url.replace(/"/g,'%22')+'")':'';
@@ -233,8 +291,6 @@ function render(){
  $('histSw').setAttribute('aria-checked',prof.events_public?'true':'false')}
 
 /* ---- Profil ---- */
-$('goMe').onclick=function(){show('v-me')};
-$('nav').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b)show(b.getAttribute('data-t')==='me'?'v-me':'v-home')});
 $('logout').onclick=async function(){await sb.auth.signOut();me=null;prof=null;setMode('login');show('v-auth')};
 $('pfEdit').onclick=function(){$('eFirst').value=prof.first_name||'';$('eLast').value=prof.last_name||'';$('eAge').value=prof.age||'';$('eBio').value=prof.bio||'';eInts=(prof.interests||[]).slice();chips($('eInts'),eInts,'data-e');$('eErr').textContent='';show('v-edit')};
 $('eInts').addEventListener('click',function(e){var c=e.target.getAttribute('data-e');if(c){toggle(eInts,c);chips($('eInts'),eInts,'data-e')}});
@@ -263,6 +319,117 @@ $('covFile').addEventListener('change',function(){upload(this.files[0],'covers',
 
 function setTheme(on){if(on)document.documentElement.setAttribute('data-theme','black');else document.documentElement.removeAttribute('data-theme');$('thBtn').setAttribute('aria-checked',on?'true':'false')}
 $('thBtn').onclick=function(){var on=this.getAttribute('aria-checked')!=='true';setTheme(on);try{localStorage.setItem('yeniyol_theme',on?'1':'0')}catch(e){}};
+
+/* ---- Etkinlikler ---- */
+var TRS='Adana:Aladağ,Ceyhan,Çukurova,Feke,İmamoğlu,Karaisalı,Karataş,Kozan,Pozantı,Saimbeyli,Sarıçam,Seyhan,Tufanbeyli,Yumurtalık,Yüreğir|Adıyaman:Besni,Çelikhan,Gerger,Gölbaşı,Kahta,Merkez,Samsat,Sincik,Tut|Afyonkarahisar:Başmakçı,Bayat,Bolvadin,Çay,Çobanlar,Dazkırı,Dinar,Emirdağ,Evciler,Hocalar,İhsaniye,İscehisar,Kızılören,Merkez,Sandıklı,Sinanpaşa,Sultandağı,Şuhut|Ağrı:Diyadin,Doğubayazıt,Eleşkirt,Hamur,Merkez,Patnos,Taşlıçay,Tutak|Amasya:Göynücek,Gümüşhacıköy,Hamamözü,Merkez,Merzifon,Suluova,Taşova|Ankara:Akyurt,Altındağ,Ayaş,Bala,Beypazarı,Çamlıdere,Çankaya,Çubuk,Elmadağ,Etimesgut,Evren,Gölbaşı,Güdül,Haymana,Kahramankazan,Kalecik,Keçiören,Kızılcahamam,Mamak,Nallıhan,Polatlı,Pursaklar,Sincan,Şereflikoçhisar,Yenimahalle|Antalya:Akseki,Aksu,Alanya,Demre,Döşemealtı,Elmalı,Finike,Gazipaşa,Gündoğmuş,İbradı,Kaş,Kemer,Kepez,Konyaaltı,Korkuteli,Kumluca,Manavgat,Muratpaşa,Serik|Artvin:Ardanuç,Arhavi,Borçka,Hopa,Kemalpaşa,Merkez,Murgul,Şavşat,Yusufeli|Aydın:Bozdoğan,Buharkent,Çine,Didim,Efeler,Germencik,İncirliova,Karacasu,Karpuzlu,Koçarlı,Köşk,Kuşadası,Kuyucak,Nazilli,Söke,Sultanhisar,Yenipazar|Balıkesir:Altıeylül,Ayvalık,Balya,Bandırma,Bigadiç,Burhaniye,Dursunbey,Edremit,Erdek,Gömeç,Gönen,Havran,İvrindi,Karesi,Kepsut,Manyas,Marmara,Savaştepe,Sındırgı,Susurluk|Bilecik:Bozüyük,Gölpazarı,İnhisar,Merkez,Osmaneli,Pazaryeri,Söğüt,Yenipazar|Bingöl:Adaklı,Genç,Karlıova,Kiğı,Merkez,Solhan,Yayladere,Yedisu|Bitlis:Adilcevaz,Ahlat,Güroymak,Hizan,Merkez,Mutki,Tatvan|Bolu:Dörtdivan,Gerede,Göynük,Kıbrıscık,Mengen,Merkez,Mudurnu,Seben,Yeniçağa|Burdur:Ağlasun,Altınyayla,Bucak,Çavdır,Çeltikçi,Gölhisar,Karamanlı,Kemer,Merkez,Tefenni,Yeşilova|Bursa:Büyükorhan,Gemlik,Gürsu,Harmancık,İnegöl,İznik,Karacabey,Keles,Kestel,Mudanya,Mustafakemalpaşa,Nilüfer,Orhaneli,Orhangazi,Osmangazi,Yenişehir,Yıldırım|Çanakkale:Ayvacık,Bayramiç,Biga,Bozcaada,Çan,Eceabat,Ezine,Gelibolu,Gökçeada,Lapseki,Merkez,Yenice|Çankırı:Atkaracalar,Bayramören,Çerkeş,Eldivan,Ilgaz,Kızılırmak,Korgun,Kurşunlu,Merkez,Orta,Şabanözü,Yapraklı|Çorum:Alaca,Bayat,Boğazkale,Dodurga,İskilip,Kargı,Laçin,Mecitözü,Merkez,Oğuzlar,Ortaköy,Osmancık,Sungurlu,Uğurludağ|Denizli:Acıpayam,Babadağ,Baklan,Bekilli,Beyağaç,Bozkurt,Buldan,Çal,Çameli,Çardak,Çivril,Güney,Honaz,Kale,Merkezefendi,Pamukkale,Sarayköy,Serinhisar,Tavas|Diyarbakır:Bağlar,Bismil,Çermik,Çınar,Çüngüş,Dicle,Eğil,Ergani,Hani,Hazro,Kayapınar,Kocaköy,Kulp,Lice,Silvan,Sur,Yenişehir|Edirne:Enez,Havsa,İpsala,Keşan,Lalapaşa,Meriç,Merkez,Süloğlu,Uzunköprü|Elazığ:Ağın,Alacakaya,Arıcak,Baskil,Karakoçan,Keban,Kovancılar,Maden,Merkez,Palu,Sivrice|Erzincan:Çayırlı,İliç,Kemah,Kemaliye,Merkez,Otlukbeli,Refahiye,Tercan,Üzümlü|Erzurum:Aşkale,Aziziye,Çat,Hınıs,Horasan,İspir,Karaçoban,Karayazı,Köprüköy,Narman,Oltu,Olur,Palandöken,Pasinler,Pazaryolu,Şenkaya,Tekman,Tortum,Uzundere,Yakutiye|Eskişehir:Alpu,Beylikova,Çifteler,Günyüzü,Han,İnönü,Mahmudiye,Mihalgazi,Mihalıççık,Odunpazarı,Sarıcakaya,Seyitgazi,Sivrihisar,Tepebaşı|Gaziantep:Araban,İslahiye,Karkamış,Nizip,Nurdağı,Oğuzeli,Şahinbey,Şehitkamil,Yavuzeli|Giresun:Alucra,Bulancak,Çamoluk,Çanakçı,Dereli,Doğankent,Espiye,Eynesil,Görele,Güce,Keşap,Merkez,Piraziz,Şebinkarahisar,Tirebolu,Yağlıdere|Gümüşhane:Kelkit,Köse,Kürtün,Merkez,Şiran,Torul|Hakkâri:Çukurca,Derecik,Merkez,Şemdinli,Yüksekova|Hatay:Altınözü,Antakya,Arsuz,Belen,Defne,Dörtyol,Erzin,Hassa,İskenderun,Kırıkhan,Kumlu,Payas,Reyhanlı,Samandağ,Yayladağı|Isparta:Aksu,Atabey,Eğirdir,Gelendost,Gönen,Keçiborlu,Merkez,Senirkent,Sütçüler,Şarkikaraağaç,Uluborlu,Yalvaç,Yenişarbademli|Mersin:Akdeniz,Anamur,Aydıncık,Bozyazı,Çamlıyayla,Erdemli,Gülnar,Mezitli,Mut,Silifke,Tarsus,Toroslar,Yenişehir|İstanbul:Adalar,Arnavutköy,Ataşehir,Avcılar,Bağcılar,Bahçelievler,Bakırköy,Başakşehir,Bayrampaşa,Beşiktaş,Beykoz,Beylikdüzü,Beyoğlu,Büyükçekmece,Çatalca,Çekmeköy,Esenler,Esenyurt,Eyüpsultan,Fatih,Gaziosmanpaşa,Güngören,Kadıköy,Kağıthane,Kartal,Küçükçekmece,Maltepe,Pendik,Sancaktepe,Sarıyer,Silivri,Sultanbeyli,Sultangazi,Şile,Şişli,Tuzla,Ümraniye,Üsküdar,Zeytinburnu|İzmir:Aliağa,Balçova,Bayındır,Bayraklı,Bergama,Beydağ,Bornova,Buca,Çeşme,Çiğli,Dikili,Foça,Gaziemir,Güzelbahçe,Karabağlar,Karaburun,Karşıyaka,Kemalpaşa,Kınık,Kiraz,Konak,Menderes,Menemen,Narlıdere,Ödemiş,Seferihisar,Selçuk,Tire,Torbalı,Urla|Kars:Akyaka,Arpaçay,Digor,Kağızman,Merkez,Sarıkamış,Selim,Susuz|Kastamonu:Abana,Ağlı,Araç,Azdavay,Bozkurt,Cide,Çatalzeytin,Daday,Devrekani,Doğanyurt,Hanönü,İhsangazi,İnebolu,Küre,Merkez,Pınarbaşı,Seydiler,Şenpazar,Taşköprü,Tosya|Kayseri:Akkışla,Bünyan,Develi,Felahiye,Hacılar,İncesu,Kocasinan,Melikgazi,Özvatan,Pınarbaşı,Sarıoğlan,Sarız,Talas,Tomarza,Yahyalı,Yeşilhisar|Kırklareli:Babaeski,Demirköy,Kofçaz,Lüleburgaz,Merkez,Pehlivanköy,Pınarhisar,Vize|Kırşehir:Akçakent,Akpınar,Boztepe,Çiçekdağı,Kaman,Merkez,Mucur|Kocaeli:Başiskele,Çayırova,Darıca,Derince,Dilovası,Gebze,Gölcük,İzmit,Kandıra,Karamürsel,Kartepe,Körfez|Konya:Ahırlı,Akören,Akşehir,Altınekin,Beyşehir,Bozkır,Cihanbeyli,Çeltik,Çumra,Derbent,Derebucak,Doğanhisar,Emirgazi,Ereğli,Güneysınır,Hadim,Halkapınar,Hüyük,Ilgın,Kadınhanı,Karapınar,Karatay,Kulu,Meram,Sarayönü,Selçuklu,Seydişehir,Taşkent,Tuzlukçu,Yalıhüyük,Yunak|Kütahya:Altıntaş,Aslanapa,Çavdarhisar,Domaniç,Dumlupınar,Emet,Gediz,Hisarcık,Merkez,Pazarlar,Simav,Şaphane,Tavşanlı|Malatya:Akçadağ,Arapgir,Arguvan,Battalgazi,Darende,Doğanşehir,Doğanyol,Hekimhan,Kale,Kuluncak,Pütürge,Yazıhan,Yeşilyurt|Manisa:Ahmetli,Akhisar,Alaşehir,Demirci,Gölmarmara,Gördes,Kırkağaç,Köprübaşı,Kula,Salihli,Sarıgöl,Saruhanlı,Selendi,Soma,Şehzadeler,Turgutlu,Yunusemre|Kahramanmaraş:Afşin,Andırın,Çağlayancerit,Dulkadiroğlu,Ekinözü,Elbistan,Göksun,Nurhak,Onikişubat,Pazarcık,Türkoğlu|Mardin:Artuklu,Dargeçit,Derik,Kızıltepe,Mazıdağı,Midyat,Nusaybin,Ömerli,Savur,Yeşilli|Muğla:Bodrum,Dalaman,Datça,Fethiye,Kavaklıdere,Köyceğiz,Marmaris,Menteşe,Milas,Ortaca,Seydikemer,Ula,Yatağan|Muş:Bulanık,Hasköy,Korkut,Malazgirt,Merkez,Varto|Nevşehir:Acıgöl,Avanos,Derinkuyu,Gülşehir,Hacıbektaş,Kozaklı,Merkez,Ürgüp|Niğde:Altunhisar,Bor,Çamardı,Çiftlik,Merkez,Ulukışla|Ordu:Akkuş,Altınordu,Aybastı,Çamaş,Çatalpınar,Çaybaşı,Fatsa,Gölköy,Gülyalı,Gürgentepe,İkizce,Kabadüz,Kabataş,Korgan,Kumru,Mesudiye,Perşembe,Ulubey,Ünye|Rize:Ardeşen,Çamlıhemşin,Çayeli,Derepazarı,Fındıklı,Güneysu,Hemşin,İkizdere,İyidere,Kalkandere,Merkez,Pazar|Sakarya:Adapazarı,Akyazı,Arifiye,Erenler,Ferizli,Geyve,Hendek,Karapürçek,Karasu,Kaynarca,Kocaali,Pamukova,Sapanca,Serdivan,Söğütlü,Taraklı|Samsun:19 Mayıs,Alaçam,Asarcık,Atakum,Ayvacık,Bafra,Canik,Çarşamba,Havza,İlkadım,Kavak,Ladik,Salıpazarı,Tekkeköy,Terme,Vezirköprü,Yakakent|Siirt:Aydınlar,Baykan,Eruh,Kurtalan,Merkez,Pervari,Şirvan,Tillo|Sinop:Ayancık,Boyabat,Dikmen,Durağan,Erfelek,Gerze,Merkez,Saraydüzü,Türkeli|Sivas:Akıncılar,Altınyayla,Divriği,Doğanşar,Gemerek,Gölova,Gürün,Hafik,İmranlı,Kangal,Koyulhisar,Merkez,Suşehri,Şarkışla,Ulaş,Yıldızeli,Zara|Tekirdağ:Çerkezköy,Çorlu,Ergene,Hayrabolu,Kapaklı,Malkara,Marmaraereğlisi,Muratlı,Saray,Süleymanpaşa,Şarköy|Tokat:Almus,Artova,Başçiftlik,Erbaa,Merkez,Niksar,Pazar,Reşadiye,Sulusaray,Turhal,Yeşilyurt,Zile|Trabzon:Akçaabat,Araklı,Arsin,Beşikdüzü,Çarşıbaşı,Çaykara,Dernekpazarı,Düzköy,Hayrat,Köprübaşı,Maçka,Of,Ortahisar,Sürmene,Şalpazarı,Tonya,Vakfıkebir,Yomra|Tunceli:Çemişgezek,Hozat,Mazgirt,Merkez,Nazımiye,Ovacık,Pertek,Pülümür|Şanlıurfa:Akçakale,Birecik,Bozova,Ceylanpınar,Eyyübiye,Halfeti,Haliliye,Harran,Hilvan,Karaköprü,Siverek,Suruç,Viranşehir|Uşak:Banaz,Eşme,Karahallı,Merkez,Sivaslı,Ulubey|Van:Bahçesaray,Başkale,Çaldıran,Çatak,Edremit,Erciş,Gevaş,Gürpınar,İpekyolu,Muradiye,Özalp,Saray,Tuşba|Yozgat:Akdağmadeni,Aydıncık,Boğazlıyan,Çandır,Çayıralan,Çekerek,Kadışehri,Merkez,Saraykent,Sarıkaya,Sorgun,Şefaatli,Yenifakılı,Yerköy|Zonguldak:Alaplı,Çaycuma,Devrek,Gökçebey,Kilimli,Kozlu,Merkez|Aksaray:Ağaçören,Eskil,Gülağaç,Güzelyurt,Merkez,Ortaköy,Sarıyahşi,Sultanhanı|Bayburt:Aydıntepe,Demirözü,Merkez|Karaman:Ayrancı,Başyayla,Ermenek,Kazımkarabekir,Merkez,Sarıveliler|Kırıkkale:Bahşılı,Balışeyh,Çelebi,Delice,Karakeçili,Keskin,Merkez,Sulakyurt,Yahşihan|Batman:Beşiri,Gercüş,Hasankeyf,Kozluk,Merkez,Sason|Şırnak:Beytüşşebap,Cizre,Güçlükonak,İdil,Merkez,Silopi,Uludere|Bartın:Amasra,Kurucaşile,Merkez,Ulus|Ardahan:Çıldır,Damal,Göle,Hanak,Merkez,Posof|Iğdır:Aralık,Karakoyunlu,Merkez,Tuzluca|Yalova:Altınova,Armutlu,Çınarcık,Çiftlikköy,Merkez,Termal|Karabük:Eflani,Eskipazar,Merkez,Ovacık,Safranbolu,Yenice|Kilis:Elbeyli,Merkez,Musabeyli,Polateli|Osmaniye:Bahçe,Düziçi,Hasanbeyli,Kadirli,Merkez,Sumbas,Toprakkale|Düzce:Akçakoca,Cumayeri,Çilimli,Gölyaka,Gümüşova,Kaynaşlı,Merkez,Yığılca',CCS='Adana,37.00,35.32|Adıyaman,37.76,38.28|Afyonkarahisar,38.76,30.54|Ağrı,39.72,43.05|Amasya,40.65,35.83|Ankara,39.93,32.86|Antalya,36.90,30.70|Artvin,41.18,41.82|Aydın,37.85,27.84|Balıkesir,39.65,27.88|Bilecik,40.14,29.98|Bingöl,38.88,40.50|Bitlis,38.40,42.11|Bolu,40.73,31.61|Burdur,37.72,30.29|Bursa,40.19,29.06|Çanakkale,40.15,26.41|Çankırı,40.60,33.62|Çorum,40.55,34.95|Denizli,37.78,29.09|Diyarbakır,37.91,40.24|Edirne,41.68,26.56|Elazığ,38.68,39.22|Erzincan,39.75,39.49|Erzurum,39.90,41.27|Eskişehir,39.78,30.52|Gaziantep,37.07,37.38|Giresun,40.91,38.39|Gümüşhane,40.46,39.48|Hakkâri,37.58,43.74|Hatay,36.40,36.35|Isparta,37.76,30.55|Mersin,36.80,34.64|İstanbul,41.01,28.98|İzmir,38.42,27.14|Kars,40.60,43.10|Kastamonu,41.38,33.78|Kayseri,38.73,35.49|Kırklareli,41.74,27.23|Kırşehir,39.15,34.17|Kocaeli,40.77,29.94|Konya,37.87,32.48|Kütahya,39.42,29.98|Malatya,38.35,38.31|Manisa,38.61,27.43|Kahramanmaraş,37.58,36.94|Mardin,37.31,40.74|Muğla,37.22,28.36|Muş,38.74,41.49|Nevşehir,38.62,34.71|Niğde,37.97,34.68|Ordu,40.98,37.88|Rize,41.02,40.52|Sakarya,40.69,30.40|Samsun,41.29,36.33|Siirt,37.93,41.94|Sinop,42.03,35.15|Sivas,39.75,37.02|Tekirdağ,40.98,27.51|Tokat,40.31,36.55|Trabzon,41.00,39.72|Tunceli,39.11,39.55|Şanlıurfa,37.16,38.80|Uşak,38.68,29.41|Van,38.50,43.37|Yozgat,39.82,34.81|Zonguldak,41.45,31.80|Aksaray,38.37,34.03|Bayburt,40.26,40.23|Karaman,37.18,33.22|Kırıkkale,39.85,33.52|Batman,37.89,41.13|Şırnak,37.52,42.46|Bartın,41.63,32.34|Ardahan,41.11,42.70|Iğdır,39.92,44.05|Yalova,40.65,29.27|Karabük,41.20,32.63|Kilis,36.72,37.12|Osmaniye,37.07,36.25|Düzce,40.84,31.16',TR={},CC={};
+TRS.split('|').forEach(function(s){var i=s.indexOf(':');TR[s.slice(0,i)]=s.slice(i+1).split(',')});
+CCS.split('|').forEach(function(s){var a=s.split(',');CC[a[0]]=[+a[1],+a[2]]});
+var CITIES=Object.keys(TR).sort(function(a,b){return a.localeCompare(b,'tr')});
+var SUB={Oyun:['PUBG','PUBG Mobile','Valorant','Okey','Tavla'],Spor:['Halısaha','Basketbol','Voleybol'],Doğa:['Yürüyüş','Kamp'],Müzik:['Konser','Canlı müzik'],Sanat:['Sinema','Sergi'],Yemek:['Akşam yemeği','Kahvaltı'],Sosyalleşme:['Kahve ve sohbet','Yeniyim buluşması']};
+var EMO={Sosyalleşme:'☕',Spor:'🏃',Sanat:'🎬',Müzik:'🎸',Yemek:'🍽️',Doğa:'🌲',Oyun:'🎲'};
+var TD=(function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+var S={city:'',dist:'',fcat:'',fsub:'',q:''},EV=[],MINE=[],openEv=null,cCat='Sosyalleşme',cx=false,dFrom='v-home',LS='';
+function opts(a,first){return '<option value="">'+first+'</option>'+a.map(function(x){return '<option>'+esc(x)+'</option>'}).join('')}
+function fmtDate(d){return new Date(d+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}
+function hm(t){return String(t).slice(0,5)}
+function lset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function cnt(e){return e.event_members&&e.event_members[0]?e.event_members[0].count:0}
+function isJ(e){return MINE.some(function(m){return m.event_id===e.id})}
+function score(e){var s=(prof.interests||[]).indexOf(e.category)>-1?3:0;MINE.forEach(function(m){var x=m.events;if(x.category===e.category)s+=2;if(x.sub&&x.sub===e.sub)s+=2});return s}
+function tile(e){return '<button type="button" class="tile" data-open="'+e.id+'"><div class="ti" aria-hidden="true">'+(EMO[e.category]||'✨')+'</div><span class="tag">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span><h3>'+esc(e.title)+'</h3><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district||e.city))+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(hm(e.event_time))+'</p><div class="tf"><span>'+cnt(e)+'/'+e.capacity+'</span><span class="more">'+(isJ(e)?'Katıldın':'Detayları gör')+'</span></div></button>'}
+function lst(a,m){return a.length?a.map(tile).join(''):'<p class="empty">'+m+'</p>'}
+function renderHome(){
+ $('city').innerHTML=opts(CITIES,'Şehir seç');$('city').value=S.city;
+ $('dist').innerHTML=opts(TR[S.city]||[],'Tüm ilçeler');$('dist').value=S.dist;$('dist').disabled=!S.city;
+ $('fcats').innerHTML=['Tümü'].concat(CATS).map(function(c){var k=c==='Tümü'?'':c;return '<button type="button" class="chip" data-fc="'+k+'" aria-pressed="'+(k===S.fcat)+'">'+c+'</button>'}).join('');
+ $('fsubs').innerHTML=(SUB[S.fcat]||[]).map(function(c){return '<button type="button" class="chip" data-fs="'+c+'" aria-pressed="'+(c===S.fsub)+'">'+c+'</button>'}).join('');
+ var q=S.q.toLowerCase(),r=EV.filter(function(e){return (!S.fcat||e.category===S.fcat)&&(!S.fsub||e.sub===S.fsub)&&(!S.dist||e.district===S.dist)&&(!q||(e.title+' '+(e.venue||'')).toLowerCase().indexOf(q)>-1)});
+ r.sort(function(a,b){return score(b)-score(a)||(a.event_date+a.event_time).localeCompare(b.event_date+b.event_time)});
+ var bg=EV.filter(function(e){return e.is_big}),nw=EV.filter(function(e){return e.sub==='Yeniyim buluşması'});
+ $('gBig').innerHTML=lst(bg,'');$('sBig').classList.toggle('hidden',!bg.length);$('gBig').classList.toggle('hidden',!bg.length);
+ $('gNew').innerHTML=lst(nw,'');$('sNew').classList.toggle('hidden',!nw.length);$('gNew').classList.toggle('hidden',!nw.length);
+ $('count').textContent=S.city?r.length+' etkinlik · ilgi alanına ve katıldıklarına göre sıralı':'';
+ $('gHome').innerHTML=!S.city?'<p class="empty">Etkinlikleri görmek için şehrini seç ya da konumunu kullan.</p>':r.length?r.map(tile).join(''):'<p class="empty">'+esc(S.city)+' için henüz etkinlik yok. İlkini sen oluştur.</p>'}
+function rows(a,m){return a.length?'<ul class="mem">'+a.map(function(x){var e=x.events;return '<li><button type="button" class="mrow" data-open="'+e.id+'"><span><b>'+esc(e.title)+'</b><small>'+esc(hm(e.event_time)+' · '+(e.venue||e.city))+'</small></span><i>'+esc(fmtDate(e.event_date))+'</i></button></li>'}).join('')+'</ul>':'<p class="meta">'+m+'</p>'}
+function renderAgenda(){
+ var up=MINE.filter(function(m){return m.events.event_date>=TD}).sort(function(a,b){return (a.events.event_date+a.events.event_time).localeCompare(b.events.event_date+b.events.event_time)});
+ var ps=MINE.filter(function(m){return m.events.event_date<TD}).sort(function(a,b){return b.events.event_date.localeCompare(a.events.event_date)});
+ $('pfAgenda').innerHTML=rows(up,'Katıldığın etkinlikler burada tarih ve saatiyle görünür.');$('pfHist').innerHTML=rows(ps,'Henüz geçmiş etkinlik yok.')}
+async function loadEvents(){
+ var m=await sb.from('event_members').select('event_id,events(id,title,category,sub,event_date,event_time,venue,city,district)').eq('user_id',me.id);
+ MINE=(m.data||[]).filter(function(x){return x.events});
+ if(S.city){var r=await sb.from('events').select('*,event_members(count)').eq('city',S.city).gte('event_date',TD).order('event_date').order('event_time');if(r.error)toast(trErr(r.error));EV=r.data||[]}else EV=[];
+ renderHome();renderAgenda()}
+async function afterLogin(){var c='';try{c=localStorage.getItem('yeniyol_city')||''}catch(e){}S.city=c;S.dist='';await loadEvents();show('v-home');startLoc()}
+
+/* konum */
+function nearest(la,lo){var b='',m=1e9;Object.keys(CC).forEach(function(k){var dy=la-CC[k][0],dx=(lo-CC[k][1])*Math.cos(la*Math.PI/180),d=dx*dx+dy*dy;if(d<m){m=d;b=k}});return b}
+function renderLoc(){var h='';
+ if(LS==='ask')h='<div class="note"><b>Yakınındaki etkinlikleri göster</b>Konumunu kullanarak şehrini otomatik seçelim. Konum sadece şehrini bulmak için kullanılır, kaydedilmez.<div class="btns" style="margin-top:12px"><button class="btn" data-loc="skip" type="button">Şimdi değil</button><button class="btn p" data-loc="go" type="button">Konumumu kullan</button></div></div>';
+ else if(LS==='ok')h='<p class="meta" style="margin:0 0 12px">Konumuna göre şehir: <b>'+esc(S.city)+'</b></p>';
+ else if(LS==='no')h='<div class="note"><b>Konum alınamadı</b>İzin verilmedi ya da bu tarayıcıda konum kapalı. Şehri aşağıdan elle seçebilirsin.<div style="margin-top:12px"><button class="btn" data-loc="go" type="button" style="padding:0 18px">Tekrar dene</button></div></div>';
+ else if(LS==='off')h='<button class="btn" data-loc="go" type="button" style="padding:0 18px;margin-bottom:12px">Konumumu kullan</button>';
+ $('locBox').innerHTML=h}
+function locate(){
+ if(!navigator.geolocation){LS='no';renderLoc();return}
+ navigator.geolocation.getCurrentPosition(function(p){var c=nearest(p.coords.latitude,p.coords.longitude);S.city=c;S.dist='';lset('yeniyol_city',c);lset('yeniyol_loc','1');LS='ok';renderLoc();loadEvents()},function(){LS='no';lset('yeniyol_loc','0');renderLoc()},{timeout:10000,maximumAge:600000})}
+function startLoc(){var f='';try{f=localStorage.getItem('yeniyol_loc')||''}catch(e){}
+ if(f==='1'&&!S.city)locate();else if(f==='1'||f==='0')LS='off';else LS='ask';renderLoc()}
+
+/* etkinlik oluştur */
+function fillCDist(){var c=$('cCity').value;$('cDist').innerHTML=opts(TR[c]||[],c?'İlçe seç':'Önce il seç');$('cDist').disabled=!c}
+function openCreate(){
+ ['cTitle','cVenue','cDesc','cDate','cTime'].forEach(function(i){$(i).value=''});$('cCap').value='25';$('cErr').textContent='';$('cDate').min=TD;
+ cCat='Sosyalleşme';chips($('cCats'),[cCat],'data-cc');$('cSub').innerHTML=opts(SUB[cCat]||[],'Alt başlık (isteğe bağlı)');
+ $('cCity').innerHTML=opts(CITIES,'İl seç');$('cCity').value=S.city;fillCDist();show('v-create')}
+$('cCats').addEventListener('click',function(e){var c=e.target.getAttribute('data-cc');if(c){cCat=c;chips($('cCats'),[cCat],'data-cc');$('cSub').innerHTML=opts(SUB[cCat]||[],'Alt başlık (isteğe bağlı)')}});
+$('cCity').addEventListener('change',fillCDist);
+$('cGo').onclick=async function(){
+ var er=$('cErr'),t=$('cTitle').value.trim(),d=$('cDate').value,tm=$('cTime').value,c=$('cCity').value,di=$('cDist').value,cap=+$('cCap').value;er.textContent='';
+ if(!t||!d||!tm||!c||!di){er.textContent='Ad, tarih, saat, il ve ilçe zorunlu.';return}
+ if(d<TD){er.textContent='Etkinlik tarihi geçmiş olamaz.';return}
+ if(!(cap>=1&&cap<=5000)){er.textContent='Kontenjan 1 ile 5000 arasında olmalı.';return}
+ $('cGo').disabled=true;
+ try{var r=await sb.from('events').insert({owner:me.id,title:t,category:cCat,sub:$('cSub').value||null,description:$('cDesc').value.trim(),event_date:d,event_time:tm,city:c,district:di,venue:$('cVenue').value.trim(),capacity:cap}).select().single();
+  if(r.error)throw r.error;
+  if(!S.city){S.city=c;lset('yeniyol_city',c)}
+  openEv=Object.assign({},r.data,{event_members:[{count:1}]});dFrom='v-home';cx=false;toast('Etkinlik yayınlandı');show('v-detail');renderDetail();loadEvents()}
+ catch(e){er.textContent=trErr(e)}finally{$('cGo').disabled=false}};
+
+/* detay */
+async function openDetail(id){
+ var e=EV.filter(function(x){return x.id===id})[0];
+ if(!e){var r=await sb.from('events').select('*').eq('id',id).single();if(r.error||!r.data){toast('Etkinlik bulunamadı');return}e=r.data}
+ openEv=e;cx=false;dFrom=lastV==='v-me'?'v-me':'v-home';show('v-detail');renderDetail()}
+async function renderDetail(){
+ var e=openEv;if(!e)return;
+ var o=await Promise.all([sb.from('profiles').select('username').eq('id',e.owner).single(),sb.from('event_members').select('user_id,profiles(username,first_name,last_name,photo_url)').eq('event_id',e.id)]);
+ var own=o[0].data,mem=o[1].data||[],n=mem.length,past=e.event_date<TD,joined=mem.some(function(m){return m.user_id===me.id}),mine=e.owner===me.id,full=n>=e.capacity,b;
+ if(past)b='<button class="btn p" disabled style="width:100%">Etkinlik sona erdi</button>';
+ else if(mine)b=cx?'<div class="note"><b>Etkinlik iptal edilsin mi?</b>Katılımcılara bildirim gider.<div class="btns" style="margin-top:12px"><button class="btn" data-cxno="1" type="button">Vazgeç</button><button class="btn p" data-cx="1" type="button">Evet, iptal et</button></div></div>':'<button class="btn" data-cxask="1" type="button" style="width:100%">Etkinliği iptal et</button>';
+ else if(joined)b='<button class="btn" data-leave="1" type="button" style="width:100%">Katıldın · Vazgeç</button>';
+ else if(full)b='<button class="btn p" disabled style="width:100%">Kontenjan doldu</button>';
+ else b='<button class="btn p" data-join="1" type="button" style="width:100%">Katıl</button>';
+ $('dCard').innerHTML='<article class="evc"><div class="evi" aria-hidden="true">'+(EMO[e.category]||'✨')+'</div><div class="bd"><p class="meta" style="margin-bottom:6px">'+(own?'Kurucu: '+esc(mine?'Sen':own.username):'')+'<span class="tag" style="float:right">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span></p><h2 style="margin:0 0 6px;font-size:22px">'+esc(e.title)+'</h2><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district?e.district+', ':'')+e.city)+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(hm(e.event_time))+'</p>'+(e.description?'<p style="margin:10px 0">'+esc(e.description)+'</p>':'')+'<div class="cnt"><span>'+n+' / '+e.capacity+' katılımcı</span><span>'+Math.max(0,e.capacity-n)+' yer var</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(n/e.capacity*100))+'%"></i></div>'+b+'</div></article><h2>Katılanlar</h2>'+
+  (mem.length?'<ul class="mem">'+mem.map(function(m){var p=m.profiles||{},nm=((p.first_name||'')+' '+(p.last_name||'')).trim();return '<li class="mrow"><span class="av" aria-hidden="true">'+(p.photo_url?'<img alt="" src="'+esc(p.photo_url)+'">':esc((p.username||'?').charAt(0).toUpperCase()))+'</span><span><b>'+esc(nm||p.username||'')+'</b>'+(nm?'<small>'+esc(p.username)+'</small>':'')+'</span></li>'}).join('')+'</ul>':'<p class="meta">Henüz katılan yok.</p>')}
+$('dBack').onclick=function(){if(dFrom==='v-me'){renderAgenda();show('v-me')}else show('v-home')};
+document.addEventListener('click',async function(ev){
+ var t=ev.target,g;
+ if(g=t.closest('[data-open]')){openDetail(g.getAttribute('data-open'));return}
+ if(g=t.closest('[data-loc]')){var a=g.getAttribute('data-loc');if(a==='go')locate();else{lset('yeniyol_loc','0');LS='off';renderLoc()}return}
+ if(!openEv||$('v-detail').classList.contains('hidden'))return;
+ if(t.closest('[data-join]')){var r=await sb.from('event_members').insert({event_id:openEv.id,user_id:me.id});if(r.error){toast(trErr(r.error));return}toast('Etkinliğe katıldın');await loadEvents();renderDetail();return}
+ if(t.closest('[data-leave]')){var r2=await sb.from('event_members').delete().eq('event_id',openEv.id).eq('user_id',me.id);if(r2.error){toast(trErr(r2.error));return}toast('Katılımın iptal edildi');await loadEvents();renderDetail();return}
+ if(t.closest('[data-cxask]')){cx=true;renderDetail();return}
+ if(t.closest('[data-cxno]')){cx=false;renderDetail();return}
+ if(t.closest('[data-cx]')){var r3=await sb.rpc('cancel_event',{p_event:openEv.id});if(r3.error){toast(trErr(r3.error));return}cx=false;openEv=null;toast('Etkinlik iptal edildi');await loadEvents();show('v-home')}
+});
+$('q').addEventListener('input',function(){S.q=this.value;renderHome()});
+$('city').addEventListener('change',function(){S.city=this.value;S.dist='';lset('yeniyol_city',S.city);loadEvents()});
+$('dist').addEventListener('change',function(){S.dist=this.value;renderHome()});
+$('fcats').addEventListener('click',function(e){var b=e.target.closest('[data-fc]');if(b){S.fcat=b.getAttribute('data-fc');S.fsub='';renderHome()}});
+$('fsubs').addEventListener('click',function(e){var b=e.target.closest('[data-fs]');if(b){var v=b.getAttribute('data-fs');S.fsub=S.fsub===v?'':v;renderHome()}});
+$('nav').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;var t=b.getAttribute('data-t');if(t==='me'){renderAgenda();show('v-me')}else if(t==='create')openCreate();else show('v-home')});
 
 /* ---- Başlangıç ---- */
 (async function boot(){
