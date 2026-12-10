@@ -178,6 +178,7 @@ button.mrow{cursor:pointer}
  <div class="fld"><span class="l">Kategori</span><div class="chips" id="cCats"></div></div>
  <div class="fld"><label class="l" for="cSub">Alt başlık</label><select class="f" id="cSub"></select></div>
  <div class="row fld"><div><label class="l" for="cDate">Tarih</label><input class="f" type="date" id="cDate"></div><div><label class="l" for="cTime">Saat</label><input class="f" type="time" id="cTime"></div></div>
+ <div class="fld"><label class="l" for="cEnd">Bitiş saati (isteğe bağlı)</label><input class="f" type="time" id="cEnd"><p class="meta" style="margin-top:6px">Boş bırakırsan etkinlik başlangıçtan 3 saat sonra biter. Bitiş saati başlangıçtan önceyse ertesi güne sarkar.</p></div>
  <div class="row fld"><div><label class="l" for="cCity">İl</label><select class="f" id="cCity"></select></div><div><label class="l" for="cDist">İlçe</label><select class="f" id="cDist"></select></div></div>
  <div class="fld"><label class="l" for="cVenue">Mekan veya adres</label><input class="f" id="cVenue" maxlength="80" autocomplete="off" placeholder="Örn. Çamlık Parkı"></div>
  <div class="fld"><label class="l" for="cCap">Kontenjan</label><input class="f" type="number" id="cCap" min="1" max="5000" inputmode="numeric"></div>
@@ -352,7 +353,12 @@ CCS.split('|').forEach(function(s){var a=s.split(',');CC[a[0]]=[+a[1],+a[2]]});
 var CITIES=Object.keys(TR).sort(function(a,b){return a.localeCompare(b,'tr')});
 var SUB={Oyun:['PUBG','PUBG Mobile','Valorant','Okey','Tavla'],Spor:['Halısaha','Basketbol','Voleybol'],Doğa:['Yürüyüş','Kamp'],Müzik:['Konser','Canlı müzik'],Sanat:['Sinema','Sergi'],Yemek:['Akşam yemeği','Kahvaltı'],Sosyalleşme:['Kahve ve sohbet','Yeniyim buluşması']};
 var EMO={Sosyalleşme:'☕',Spor:'🏃',Sanat:'🎬',Müzik:'🎸',Yemek:'🍽️',Doğa:'🌲',Oyun:'🎲'};
-var TD=(function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+function nowTR(){return new Date().toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).slice(0,16).replace(' ','T')}
+function addDay(d,n){var x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+function endStr(e){var st=hm(e.event_time);if(!e.end_time)return new Date(new Date(e.event_date+'T'+st+':00Z').getTime()+3*36e5).toISOString().slice(0,16);var et=hm(e.end_time);return (et>st?e.event_date:addDay(e.event_date,1))+'T'+et}
+function ended(e){return nowTR()>=endStr(e)}
+function tr(e){return hm(e.event_time)+(e.end_time?'–'+hm(e.end_time):'')}
+var TD=nowTR().slice(0,10);
 var S={city:'',dist:'',fcat:'',fsub:'',q:''},EV=[],MINE=[],openEv=null,cCat='Sosyalleşme',cx=false,dFrom='v-home',LS='';
 function opts(a,first){return '<option value="">'+first+'</option>'+a.map(function(x){return '<option>'+esc(x)+'</option>'}).join('')}
 function fmtDate(d){return new Date(d+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}
@@ -361,7 +367,7 @@ function lset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function cnt(e){return e.event_members&&e.event_members[0]?e.event_members[0].count:0}
 function isJ(e){return MINE.some(function(m){return m.event_id===e.id})}
 function score(e){var s=(prof.interests||[]).indexOf(e.category)>-1?3:0;MINE.forEach(function(m){var x=m.events;if(x.category===e.category)s+=2;if(x.sub&&x.sub===e.sub)s+=2});return s}
-function tile(e){return '<button type="button" class="tile" data-open="'+e.id+'"><div class="ti" aria-hidden="true">'+(EMO[e.category]||'✨')+'</div><span class="tag">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span><h3>'+esc(e.title)+'</h3><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district||e.city))+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(hm(e.event_time))+'</p><div class="tf"><span>'+cnt(e)+'/'+e.capacity+'</span><span class="more">'+(isJ(e)?'Katıldın':'Detayları gör')+'</span></div></button>'}
+function tile(e){return '<button type="button" class="tile" data-open="'+e.id+'"><div class="ti" aria-hidden="true">'+(EMO[e.category]||'✨')+'</div><span class="tag">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span><h3>'+esc(e.title)+'</h3><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district||e.city))+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(tr(e))+'</p><div class="tf"><span>'+cnt(e)+'/'+e.capacity+'</span><span class="more">'+(isJ(e)?'Katıldın':'Detayları gör')+'</span></div></button>'}
 function lst(a,m){return a.length?a.map(tile).join(''):'<p class="empty">'+m+'</p>'}
 function renderHome(){
  $('city').innerHTML=opts(CITIES,'Şehir seç');$('city').value=S.city;
@@ -377,13 +383,13 @@ function renderHome(){
  $('gHome').innerHTML=!S.city?'<p class="empty">Etkinlikleri görmek için şehrini seç ya da konumunu kullan.</p>':r.length?r.map(tile).join(''):'<p class="empty">'+esc(S.city)+' için henüz etkinlik yok. İlkini sen oluştur.</p>'}
 function rows(a,m){return a.length?'<ul class="mem">'+a.map(function(x){var e=x.events;return '<li><button type="button" class="mrow" data-open="'+e.id+'"><span><b>'+esc(e.title)+'</b><small>'+esc(hm(e.event_time)+' · '+(e.venue||e.city))+'</small></span><i>'+esc(fmtDate(e.event_date))+'</i></button></li>'}).join('')+'</ul>':'<p class="meta">'+m+'</p>'}
 function renderAgenda(){
- var up=MINE.filter(function(m){return m.events.event_date>=TD}).sort(function(a,b){return (a.events.event_date+a.events.event_time).localeCompare(b.events.event_date+b.events.event_time)});
- var ps=MINE.filter(function(m){return m.events.event_date<TD}).sort(function(a,b){return b.events.event_date.localeCompare(a.events.event_date)});
+ var up=MINE.filter(function(m){return !ended(m.events)}).sort(function(a,b){return (a.events.event_date+a.events.event_time).localeCompare(b.events.event_date+b.events.event_time)});
+ var ps=MINE.filter(function(m){return ended(m.events)}).sort(function(a,b){return b.events.event_date.localeCompare(a.events.event_date)});
  $('pfAgenda').innerHTML=rows(up,'Katıldığın etkinlikler burada tarih ve saatiyle görünür.');$('pfHist').innerHTML=rows(ps,'Henüz geçmiş etkinlik yok.')}
 async function loadEvents(){
- var m=await sb.from('event_members').select('event_id,events(id,title,category,sub,event_date,event_time,venue,city,district)').eq('user_id',me.id);
+ var m=await sb.from('event_members').select('event_id,events(id,title,category,sub,event_date,event_time,end_time,venue,city,district)').eq('user_id',me.id);
  MINE=(m.data||[]).filter(function(x){return x.events});
- if(S.city){var r=await sb.from('events').select('*,event_members(count)').eq('city',S.city).gte('event_date',TD).order('event_date').order('event_time');if(r.error)toast(trErr(r.error));EV=r.data||[]}else EV=[];
+ if(S.city){var r=await sb.from('events').select('*,event_members(count)').eq('city',S.city).gte('event_date',addDay(TD,-1)).order('event_date').order('event_time');if(r.error)toast(trErr(r.error));EV=(r.data||[]).filter(function(e){return !ended(e)})}else EV=[];
  renderHome();renderAgenda()}
 async function afterLogin(){refreshBadge();var c='';try{c=localStorage.getItem('yeniyol_city')||''}catch(e){}S.city=c;S.dist='';await loadEvents();show('v-home');startLoc()}
 
@@ -404,7 +410,7 @@ function startLoc(){var f='';try{f=localStorage.getItem('yeniyol_loc')||''}catch
 /* etkinlik oluştur */
 function fillCDist(){var c=$('cCity').value;$('cDist').innerHTML=opts(TR[c]||[],c?'İlçe seç':'Önce il seç');$('cDist').disabled=!c}
 function openCreate(){
- ['cTitle','cVenue','cDesc','cDate','cTime'].forEach(function(i){$(i).value=''});$('cCap').value='25';$('cErr').textContent='';$('cDate').min=TD;
+ ['cTitle','cVenue','cDesc','cDate','cTime','cEnd'].forEach(function(i){$(i).value=''});$('cCap').value='25';$('cErr').textContent='';$('cDate').min=TD;
  cCat='Sosyalleşme';chips($('cCats'),[cCat],'data-cc');$('cSub').innerHTML=opts(SUB[cCat]||[],'Alt başlık (isteğe bağlı)');
  $('cCity').innerHTML=opts(CITIES,'İl seç');$('cCity').value=S.city;fillCDist();show('v-create')}
 $('cCats').addEventListener('click',function(e){var c=e.target.getAttribute('data-cc');if(c){cCat=c;chips($('cCats'),[cCat],'data-cc');$('cSub').innerHTML=opts(SUB[cCat]||[],'Alt başlık (isteğe bağlı)')}});
@@ -413,9 +419,11 @@ $('cGo').onclick=async function(){
  var er=$('cErr'),t=$('cTitle').value.trim(),d=$('cDate').value,tm=$('cTime').value,c=$('cCity').value,di=$('cDist').value,cap=+$('cCap').value;er.textContent='';
  if(!t||!d||!tm||!c||!di){er.textContent='Ad, tarih, saat, il ve ilçe zorunlu.';return}
  if(d<TD){er.textContent='Etkinlik tarihi geçmiş olamaz.';return}
+ var en=$('cEnd').value;if(en&&en===tm){er.textContent='Bitiş saati başlangıçla aynı olamaz.';return}
+ if(ended({event_date:d,event_time:tm,end_time:en||null})){er.textContent='Bu etkinlik zaten bitmiş görünüyor. Tarih ve saati kontrol et.';return}
  if(!(cap>=1&&cap<=5000)){er.textContent='Kontenjan 1 ile 5000 arasında olmalı.';return}
  $('cGo').disabled=true;
- try{var r=await sb.from('events').insert({owner:me.id,title:t,category:cCat,sub:$('cSub').value||null,description:$('cDesc').value.trim(),event_date:d,event_time:tm,city:c,district:di,venue:$('cVenue').value.trim(),capacity:cap}).select().single();
+ try{var r=await sb.from('events').insert({owner:me.id,title:t,category:cCat,sub:$('cSub').value||null,description:$('cDesc').value.trim(),event_date:d,event_time:tm,end_time:en||null,city:c,district:di,venue:$('cVenue').value.trim(),capacity:cap}).select().single();
   if(r.error)throw r.error;
   if(!S.city){S.city=c;lset('yeniyol_city',c)}
   openEv=Object.assign({},r.data,{event_members:[{count:1}]});dFrom='v-home';cx=false;toast('Etkinlik yayınlandı');show('v-detail');renderDetail();loadEvents()}
@@ -429,13 +437,13 @@ async function openDetail(id){
 async function renderDetail(){
  var e=openEv;if(!e)return;
  var o=await Promise.all([sb.from('profiles').select('username').eq('id',e.owner).single(),sb.from('event_members').select('user_id,profiles(username,first_name,last_name,photo_url)').eq('event_id',e.id),sb.from('ratings').select('target,kind,score').eq('rater',me.id)]);
- var rm={};(o[2].data||[]).forEach(function(x){rm[x.target+':'+x.kind]=x.score});var own=o[0].data,mem=o[1].data||[],n=mem.length,past=e.event_date<TD,joined=mem.some(function(m){return m.user_id===me.id}),mine=e.owner===me.id,full=n>=e.capacity,b;
+ var rm={};(o[2].data||[]).forEach(function(x){rm[x.target+':'+x.kind]=x.score});var own=o[0].data,mem=o[1].data||[],n=mem.length,past=ended(e),joined=mem.some(function(m){return m.user_id===me.id}),mine=e.owner===me.id,full=n>=e.capacity,b;
  if(past)b='<button class="btn p" disabled style="width:100%">Etkinlik sona erdi</button>';
  else if(mine)b=cx?'<div class="note"><b>Etkinlik iptal edilsin mi?</b>Katılımcılara bildirim gider.<div class="btns" style="margin-top:12px"><button class="btn" data-cxno="1" type="button">Vazgeç</button><button class="btn p" data-cx="1" type="button">Evet, iptal et</button></div></div>':'<button class="btn" data-cxask="1" type="button" style="width:100%">Etkinliği iptal et</button>';
  else if(joined)b='<button class="btn" data-leave="1" type="button" style="width:100%">Katıldın · Vazgeç</button>';
  else if(full)b='<button class="btn p" disabled style="width:100%">Kontenjan doldu</button>';
  else b='<button class="btn p" data-join="1" type="button" style="width:100%">Katıl</button>';
- $('dCard').innerHTML='<article class="evc"><div class="evi" aria-hidden="true">'+(EMO[e.category]||'✨')+'</div><div class="bd"><p class="meta" style="margin-bottom:6px">'+(own?'Kurucu: '+esc(mine?'Sen':own.username):'')+'<span class="tag" style="float:right">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span></p><h2 style="margin:0 0 6px;font-size:22px">'+esc(e.title)+'</h2><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district?e.district+', ':'')+e.city)+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(hm(e.event_time))+'</p>'+(e.description?'<p style="margin:10px 0">'+esc(e.description)+'</p>':'')+'<div class="cnt"><span>'+n+' / '+e.capacity+' katılımcı</span><span>'+Math.max(0,e.capacity-n)+' yer var</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(n/e.capacity*100))+'%"></i></div>'+b+'</div></article><h2>Katılanlar</h2>'+
+ $('dCard').innerHTML='<article class="evc"><div class="evi" aria-hidden="true">'+(EMO[e.category]||'✨')+'</div><div class="bd"><p class="meta" style="margin-bottom:6px">'+(own?'Kurucu: '+esc(mine?'Sen':own.username):'')+'<span class="tag" style="float:right">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span></p><h2 style="margin:0 0 6px;font-size:22px">'+esc(e.title)+'</h2><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district?e.district+', ':'')+e.city)+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(tr(e))+'</p>'+(e.description?'<p style="margin:10px 0">'+esc(e.description)+'</p>':'')+'<div class="cnt"><span>'+n+' / '+e.capacity+' katılımcı</span><span>'+Math.max(0,e.capacity-n)+' yer var</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(n/e.capacity*100))+'%"></i></div>'+b+'</div></article><h2>Katılanlar</h2>'+
   (past&&joined?'<p class="meta" style="margin-bottom:12px">Birlikte katıldığın kişileri puanlayabilirsin.</p>':'')+(mem.length?'<ul class="mem">'+mem.map(function(m){var p=m.profiles||{},nm=((p.first_name||'')+' '+(p.last_name||'')).trim();return '<li><button type="button" class="mrow" data-user="'+m.user_id+'"><span class="av" aria-hidden="true">'+(p.photo_url?'<img alt="" src="'+esc(p.photo_url)+'">':esc((p.username||'?').charAt(0).toUpperCase()))+'</span><span><b>'+esc(nm||p.username||'')+'</b>'+(nm?'<small>'+esc(p.username)+'</small>':'')+'</span></button>'+(past&&joined&&m.user_id!==me.id?'<div class="rate"><span class="l">Üyelik puanın</span>'+stars('s',rm[m.user_id+':member']||0,m.user_id)+(m.user_id===e.owner?'<span class="l">Liderlik puanın</span>'+stars('l',rm[m.user_id+':leader']||0,m.user_id):'')+'</div>':'')+'</li>'}).join('')+'</ul>':'<p class="meta">Henüz katılan yok.</p>')}
 $('dBack').onclick=function(){if(dFrom==='v-me'){renderAgenda();show('v-me')}else show('v-home')};
 document.addEventListener('click',async function(ev){
@@ -491,7 +499,7 @@ async function renderUser(){
  var p=q[0].data;if(!p){$('uBox').innerHTML='<p class="meta">Profil bulunamadı.</p>';return}
  var rs=q[1].data||[],isF=(q[2].data||[]).length>0,sent=(q[3].data||[]).length>0,recv=(q[4].data||[]).length>0,blk=(q[5].data||[]).length>0,evs=q[6].data||[];
  var fb=isF?'<button class="btn" type="button" data-unfr="'+id+'">Arkadaşlıktan çıkar</button>':recv?'<button class="btn p" type="button" data-accfr="'+id+'">İsteği kabul et</button>':sent?'<button class="btn" type="button" disabled>İstek gönderildi</button>':'<button class="btn p" type="button" data-addfr="'+id+'"'+(blk?' disabled':'')+'>Arkadaş ekle</button>';
- var up=evs.filter(function(e){return e.event_date>=TD}).sort(function(a,b){return a.event_date.localeCompare(b.event_date)}),ps=evs.filter(function(e){return e.event_date<TD}).sort(function(a,b){return b.event_date.localeCompare(a.event_date)});
+ var up=evs.filter(function(e){return !ended(e)}).sort(function(a,b){return a.event_date.localeCompare(b.event_date)}),ps=evs.filter(function(e){return ended(e)}).sort(function(a,b){return b.event_date.localeCompare(a.event_date)});
  var wrap=function(a){return a.map(function(e){return {events:e}})};
  $('uBox').innerHTML='<div class="cov" style="'+(p.cover_url?'background-image:url(\''+esc(p.cover_url)+'\')':'')+'"></div><div class="pf"><div class="pfp static">'+(p.photo_url?'<img alt="" src="'+esc(p.photo_url)+'">':'<span>'+esc(p.username.charAt(0).toUpperCase())+'</span>')+'</div><h2 class="pfn" style="margin-top:12px">'+esc(p.username)+'</h2><p class="meta">'+esc(nm(p)?(p.age?nm(p)+', '+p.age:nm(p)):'')+'</p>'+scoreBoxes(rs)+'</div>'
  +'<div class="r2" style="margin:0 0 16px">'+fb+'<button class="btn" type="button" data-msg="'+id+'">Mesaj gönder</button></div>'
