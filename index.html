@@ -123,6 +123,9 @@ button.mrow{cursor:pointer}
 .pfp.static{cursor:default}
 .rate{margin:4px 0 16px;padding:0 4px}
 .rate .l{margin:8px 0 6px}
+.ad{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.ad .tag{display:inline-block;margin-bottom:8px}
+.ad h3{margin:0 0 4px;font-size:17px;line-height:1.3}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -208,6 +211,20 @@ button.mrow{cursor:pointer}
 <section id="v-user" class="hidden"><button class="btn" id="uBack" type="button" style="padding:0 18px;margin-bottom:12px">Geri</button><div id="uBox"></div></section>
 <section id="v-friends" class="hidden"><button class="btn" data-go="v-me" type="button" style="padding:0 18px">Geri</button><h1 style="margin-top:12px">Arkadaşlarım</h1><input class="f" id="frQ" aria-label="Kullanıcı adı ara" placeholder="Kullanıcı adı ara ve arkadaş ekle" autocomplete="off" autocapitalize="none"><div id="frRes" style="margin:12px 0 20px"></div><h2 style="margin-top:0">Arkadaşların</h2><div id="frList"></div></section>
 <section id="v-inv" class="hidden"><button class="btn" data-go="v-me" type="button" style="padding:0 18px">Geri</button><h1 style="margin-top:12px">Davetler</h1><div class="seg" id="ivTabs" style="grid-template-columns:repeat(3,1fr)"></div><div id="ivBox"></div></section>
+<section id="v-ads" class="hidden">
+ <div class="top"><h1>İlanlar</h1><button class="btn p" id="adNew" type="button">İlan ver</button></div>
+ <p class="meta" id="adCity" style="margin:-8px 0 12px"></p>
+ <div class="chips scroll" id="adTypes" style="margin-bottom:16px"></div>
+ <div id="adList"></div>
+</section>
+<section id="v-adnew" class="hidden"><h1>İlan ver</h1>
+ <div class="fld"><label class="l" for="adType">Tür</label><select class="f" id="adType"></select></div>
+ <div class="fld"><label class="l" for="adTitle">Başlık</label><input class="f" id="adTitle" maxlength="80" autocomplete="off" placeholder="Örn. 2+1 eve ev arkadaşı aranıyor"></div>
+ <div class="row fld"><div><label class="l" for="adNewCity">İl</label><select class="f" id="adNewCity"></select></div><div><label class="l" for="adDist">İlçe</label><select class="f" id="adDist"></select></div></div>
+ <div class="fld"><label class="l" for="adDesc">Açıklama</label><textarea class="f" id="adDesc" maxlength="300" placeholder="Detayları, tarihi, fiyatı yaz"></textarea></div>
+ <div class="err" id="adErr" role="alert"></div>
+ <div class="btns" style="margin-top:12px"><button class="btn" id="adCancel" type="button">Vazgeç</button><button class="btn p" id="adGo" type="button">Yayınla</button></div>
+</section>
 <section id="v-groups" class="hidden"><h1>Gruplar</h1><input class="f" id="grQ" aria-label="Grup ara" placeholder="Grup ara" autocomplete="off" style="margin-bottom:16px"><div id="grList"></div><button class="btn p" id="grNew" type="button" style="width:100%;margin-top:16px">Grup oluştur</button></section>
 <section id="v-grnew" class="hidden"><h1>Grup oluştur</h1>
  <div class="fld"><label class="l" for="grName">Grubun adı</label><input class="f" id="grName" maxlength="40" autocomplete="off"></div>
@@ -233,6 +250,7 @@ button.mrow{cursor:pointer}
 
 <nav class="nav hidden" id="nav" aria-label="Ana menü">
  <button type="button" data-t="home"><span class="ic" aria-hidden="true">⌕</span>Keşfet</button>
+ <button type="button" data-t="ads"><span class="ic" aria-hidden="true">▤</span>İlanlar</button>
  <button type="button" data-t="groups"><span class="ic" aria-hidden="true">◎</span>Gruplar</button>
  <button type="button" data-t="create"><span class="plus" aria-hidden="true">+</span>Oluştur</button>
  <button type="button" data-t="me"><span class="ic" aria-hidden="true">☺</span>Profilim<i class="bdg hidden" id="bdg"></i></button>
@@ -248,7 +266,7 @@ var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(t){var el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);setTimeout(function(){el.remove()},2400)}
 var CATS=['Sosyalleşme','Spor','Sanat','Müzik','Yemek','Doğa','Oyun'];
-var VIEWS=['v-auth','v-priv','v-recov','v-home','v-create','v-detail','v-me','v-edit','v-user','v-friends','v-inv','v-msgs','v-chat','v-nt','v-groups','v-grnew','v-group'],NAVV={'v-home':'home','v-detail':'home','v-create':'create','v-me':'me','v-edit':'me','v-user':'me','v-friends':'me','v-inv':'me','v-msgs':'me','v-chat':'me','v-nt':'me','v-groups':'groups','v-grnew':'groups','v-group':'groups'};
+var VIEWS=['v-auth','v-priv','v-recov','v-home','v-create','v-detail','v-me','v-edit','v-user','v-friends','v-inv','v-msgs','v-chat','v-nt','v-groups','v-grnew','v-group','v-ads','v-adnew'],NAVV={'v-home':'home','v-detail':'home','v-create':'create','v-me':'me','v-edit':'me','v-user':'me','v-friends':'me','v-inv':'me','v-msgs':'me','v-chat':'me','v-nt':'me','v-groups':'groups','v-grnew':'groups','v-group':'groups','v-ads':'ads','v-adnew':'ads'};
 var me=null,prof=null,mode='login',rInts=[],eInts=[],lastV='v-auth';
 
 function show(id){lastV=id;VIEWS.forEach(function(v){$(v).classList.toggle('hidden',v!==id)});var app=!!NAVV[id];$('hdr').classList.toggle('hidden',!app);$('nav').classList.toggle('hidden',!app);
@@ -472,7 +490,7 @@ $('city').addEventListener('change',function(){S.city=this.value;S.dist='';lset(
 $('dist').addEventListener('change',function(){S.dist=this.value;renderHome()});
 $('fcats').addEventListener('click',function(e){var b=e.target.closest('[data-fc]');if(b){S.fcat=b.getAttribute('data-fc');S.fsub='';renderHome()}});
 $('fsubs').addEventListener('click',function(e){var b=e.target.closest('[data-fs]');if(b){var v=b.getAttribute('data-fs');S.fsub=S.fsub===v?'':v;renderHome()}});
-$('nav').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;var t=b.getAttribute('data-t');if(t==='me'){renderAgenda();loadScores();loadBlocks();refreshBadge();show('v-me')}else if(t==='create')openCreate();else if(t==='groups')openGroups();else show('v-home')});
+$('nav').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;var t=b.getAttribute('data-t');if(t==='me'){renderAgenda();loadScores();loadBlocks();refreshBadge();show('v-me')}else if(t==='create')openCreate();else if(t==='groups')openGroups();else if(t==='ads')openAds();else show('v-home')});
 
 /* ---- Arkadaşlar, mesajlar, profiller ---- */
 var uId='',uFrom='v-home',chU='',pollT=null,rpOpen=false,fT=null;
@@ -667,6 +685,38 @@ document.addEventListener('click',async function(ev){
  if(g=t.closest('[data-gadm]')){r=await sb.rpc('set_admin',{p_group:gId,p_user:g.getAttribute('data-gadm'),p_on:g.getAttribute('data-on')==='1'});if(r.error){toast(trErr(r.error));return}await renderGroup();return}
  if(t.closest('[data-gleave]')){r=await sb.rpc('leave_group',{p_group:gId});if(r.error){toast(trErr(r.error));return}toast('Gruptan ayrıldın');openGroups();return}
  if(t.closest('[data-ginv]')){var u=$('giSel').value;if(!u)return;r=await sb.rpc('invite_to_group',{p_group:gId,p_to:u});if(r.error){toast(trErr(r.error));return}toast('Davet gönderildi');await renderGroup()}
+});
+
+/* ---- İlanlar ---- */
+var ATYPES=['Ev arkadaşı','Ortak yolculuk','Eşya','Diğer'],adT='',adCx='';
+async function openAds(){show('v-ads');await renderAds()}
+async function renderAds(){
+ $('adTypes').innerHTML=['Tümü'].concat(ATYPES).map(function(c){var k=c==='Tümü'?'':c;return '<button type="button" class="chip" data-at="'+k+'" aria-pressed="'+(k===adT)+'">'+c+'</button>'}).join('');
+ if(!S.city){$('adCity').textContent='';$('adList').innerHTML='<p class="empty">İlanları görmek için Keşfet ekranında şehrini seç ya da konumunu kullan.</p>';return}
+ $('adCity').textContent=S.city+' ilanları';
+ var r=await sb.from('ads').select('*').eq('city',S.city).order('created_at',{ascending:false}).limit(50);
+ if(r.error){$('adList').innerHTML='<p class="empty">İlanlar yüklenemedi.</p>';return}
+ var a=(r.data||[]).filter(function(x){return !adT||x.type===adT}),pm=await profs(uniq(a.map(function(x){return x.owner})));
+ $('adList').innerHTML=a.length?a.map(function(x){var p=pm[x.owner]||{id:x.owner,username:'?'},mine=x.owner===me.id;
+  return '<article class="ad"><span class="tag">'+esc(x.type)+'</span><h3>'+esc(x.title)+'</h3><p class="m">'+esc((x.district?x.district+', ':'')+x.city)+' · '+esc(new Date(x.created_at).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}))+'</p><p style="margin:8px 0">'+esc(x.description)+'</p><div class="tf"><button type="button" class="ulink" data-user="'+x.owner+'">'+esc(mine?'Senin ilanın':(nm(p)||p.username))+'</button>'
+   +(mine?(adCx===x.id?'<span><button type="button" class="more" data-adno="1">Vazgeç</button> <button type="button" class="more" data-addel="'+x.id+'">Evet, sil</button></span>':'<button type="button" class="more" data-adask="'+x.id+'">Sil</button>'):'<button type="button" class="more" data-msg="'+x.owner+'">Mesaj gönder</button>')+'</div></article>'}).join(''):'<p class="empty">'+esc(S.city)+' için '+(adT?esc(adT.toLowerCase())+' ':'')+'ilanı yok. İlk ilanı sen ver.</p>'}
+$('adTypes').addEventListener('click',function(e){var b=e.target.closest('[data-at]');if(b){adT=b.getAttribute('data-at');adCx='';renderAds()}});
+function fillAdDist(){var c=$('adNewCity').value;$('adDist').innerHTML=opts(TR[c]||[],c?'İlçe seç':'Önce il seç');$('adDist').disabled=!c}
+$('adNewCity').addEventListener('change',fillAdDist);
+$('adNew').onclick=function(){$('adType').innerHTML=opts(ATYPES,'Tür seç');$('adNewCity').innerHTML=opts(CITIES,'İl seç');$('adNewCity').value=S.city;fillAdDist();$('adTitle').value='';$('adDesc').value='';$('adErr').textContent='';show('v-adnew')};
+$('adCancel').onclick=function(){openAds()};
+$('adGo').onclick=async function(){
+ var t=$('adType').value,ti=$('adTitle').value.trim(),c=$('adNewCity').value,d=$('adDist').value,ds=$('adDesc').value.trim(),er=$('adErr');er.textContent='';
+ if(!t||!ti||!c||!d||!ds){er.textContent='Tür, başlık, il, ilçe ve açıklama zorunlu.';return}
+ $('adGo').disabled=true;
+ try{var r=await sb.from('ads').insert({owner:me.id,type:t,title:ti,description:ds,city:c,district:d});if(r.error)throw r.error;
+  if(!S.city){S.city=c;lset('yeniyol_city',c)}adT='';adCx='';toast('İlan yayınlandı');await openAds()}
+ catch(e){er.textContent=trErr(e)}finally{$('adGo').disabled=false}};
+document.addEventListener('click',async function(ev){
+ var t=ev.target,g;
+ if(g=t.closest('[data-adask]')){adCx=g.getAttribute('data-adask');renderAds();return}
+ if(t.closest('[data-adno]')){adCx='';renderAds();return}
+ if(g=t.closest('[data-addel]')){var r=await sb.from('ads').delete().eq('id',g.getAttribute('data-addel')).eq('owner',me.id);if(r.error){toast(trErr(r.error));return}adCx='';toast('İlan silindi');renderAds()}
 });
 
 /* ---- Başlangıç ---- */
