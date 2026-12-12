@@ -126,6 +126,17 @@ button.mrow{cursor:pointer}
 .ad{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .ad .tag{display:inline-block;margin-bottom:8px}
 .ad h3{margin:0 0 4px;font-size:17px;line-height:1.3}
+.tile.big{background:linear-gradient(160deg,#3b1d52,#7a2745 55%,#c2751d);border:1px solid #f5c76b;border-radius:26px 8px 26px 8px;box-shadow:0 0 0 1px rgba(245,199,107,.35),0 8px 24px rgba(194,117,29,.28)}
+.tile.big .ti{background:rgba(255,255,255,.12);font-size:52px}
+.tile.big .tag{background:#f5c76b;color:#2a1608}
+.tile.big .m,.tile.big .tf{color:#f3e1c3;border-color:rgba(245,199,107,.35)}
+.tile.big .more{color:#ffe2a6}
+.hrow .tile.big{flex:0 0 250px}
+.bigbadge{position:absolute;top:18px;left:18px;background:#f5c76b;color:#2a1608;font:700 11px 'DM Sans',sans-serif;padding:3px 10px;border-radius:12px;letter-spacing:.04em;z-index:1}
+.evc.big{border-color:#f5c76b;border-radius:26px 8px 26px 8px;box-shadow:0 0 0 1px rgba(245,199,107,.35),0 8px 24px rgba(194,117,29,.28)}
+.evc.big .evi{background:linear-gradient(135deg,#3b1d52,#7a2745 55%,#c2751d);position:relative}
+.evc.big .evi .bigbadge{top:12px;left:12px}
+:root[data-theme=black] .tile.big,:root[data-theme=black] .evc.big .evi{background:linear-gradient(160deg,#2a2a2c,#4a4033 55%,#7a5b25)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -140,8 +151,8 @@ button.mrow{cursor:pointer}
   <p class="meta" style="margin-bottom:18px">Yeni insanlar, yeni hikâyeler.</p>
   <div class="seg" id="aTabs"><button type="button" data-m="login" aria-pressed="true">Giriş yap</button><button type="button" data-m="register" aria-pressed="false">Kayıt ol</button></div>
   <div class="row fld hidden" id="aNameW"><div><label class="l" for="aFirst">Ad</label><input class="f" id="aFirst" maxlength="30" autocomplete="given-name"></div><div><label class="l" for="aLast">Soyad</label><input class="f" id="aLast" maxlength="30" autocomplete="family-name"></div></div>
-  <div class="fld"><label class="l" for="aMail">E-posta</label><input class="f" id="aMail" type="email" autocomplete="email" autocapitalize="none"></div>
-  <div class="fld hidden" id="aUserW"><label class="l" for="aUser">Kullanıcı adı</label><input class="f" id="aUser" maxlength="20" autocomplete="username" autocapitalize="none"></div>
+  <div class="fld"><label class="l" for="aMail" id="aMailL">E-posta veya kullanıcı adı</label><input class="f" id="aMail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+  <div class="fld hidden" id="aUserW"><label class="l" for="aUser">Kullanıcı adı</label><input class="f" id="aUser" name="yy_kullanici" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
   <div class="fld" id="aPassW"><label class="l" for="aPass">Şifre</label><input class="f" id="aPass" type="password" autocomplete="current-password"></div>
   <div class="hidden" id="aLegal"><label class="chk"><input type="checkbox" id="aAge"><span>18 yaşından büyük olduğumu onaylıyorum.</span></label><label class="chk"><input type="checkbox" id="aKv"><span>Gizlilik ve KVKK aydınlatma metnini okudum, kabul ediyorum.</span></label><button type="button" class="ulink" id="aPrivBtn">Metni oku</button></div>
   <div class="fld hidden" id="aIntW" style="margin-top:12px"><span class="l">İlgi alanların</span><div class="chips" id="aInts"></div></div>
@@ -276,7 +287,8 @@ function show(id){lastV=id;VIEWS.forEach(function(v){$(v).classList.toggle('hidd
 function chips(el,sel,attr){el.innerHTML=CATS.map(function(c){return '<button type="button" class="chip" '+attr+'="'+c+'" aria-pressed="'+(sel.indexOf(c)>-1)+'">'+c+'</button>'}).join('')}
 function toggle(arr,c){var i=arr.indexOf(c);if(i>-1)arr.splice(i,1);else arr.push(c)}
 function trErr(e){var m=((e&&e.message)||'').toLowerCase(),c=((e&&e.code)||'').toLowerCase();
- if(m.indexOf('invalid login')>-1)return 'E-posta veya şifre hatalı.';
+ if(m.indexOf('invalid login')>-1)return 'E-posta/kullanıcı adı veya şifre hatalı.';
+ if(m.indexOf('fn_unavailable')>-1)return 'Kullanıcı adıyla giriş şu an kullanılamıyor. E-postanla giriş yapabilirsin.';
  if(m.indexOf('not confirmed')>-1)return 'E-postanı doğrulaman gerekiyor. Gelen kutunu kontrol et.';
  if(m.indexOf('already registered')>-1||m.indexOf('already been registered')>-1)return 'Bu e-posta zaten kayıtlı. Giriş yapmayı dene.';
  if(m.indexOf('rate limit')>-1||c.indexOf('rate_limit')>-1||m.indexOf('too many')>-1)return 'Çok sık denedin. Biraz bekleyip tekrar dene.';
@@ -293,11 +305,13 @@ function setMode(m){mode=m;var r=m==='register',f=m==='forgot';
  $('aNameW').classList.toggle('hidden',!r);$('aUserW').classList.toggle('hidden',!r);$('aLegal').classList.toggle('hidden',!r);$('aIntW').classList.toggle('hidden',!r);
  $('aPassW').classList.toggle('hidden',f);$('aForgot').classList.toggle('hidden',m!=='login');$('aTabs').classList.toggle('hidden',f);
  $('aGo').textContent=r?'Kayıt ol':f?'Bağlantı gönder':'Giriş yap';$('aPass').autocomplete=r?'new-password':'current-password';$('aErr').textContent='';
+ $('aMail').type=m==='login'?'text':'email';$('aMail').autocomplete=m==='login'?'username':'email';$('aMailL').textContent=m==='login'?'E-posta veya kullanıcı adı':'E-posta';if(r&&$('aUser').value.indexOf('@')>-1)$('aUser').value='';
  [].forEach.call($('aTabs').children,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-m')===m)});chips($('aInts'),rInts,'data-r')}
 $('aTabs').addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(m){$('aInfo').textContent='';setMode(m)}});
 $('aInts').addEventListener('click',function(e){var c=e.target.getAttribute('data-r');if(c){toggle(rInts,c);chips($('aInts'),rInts,'data-r')}});
 $('aForgot').onclick=function(){$('aInfo').textContent='';setMode('forgot')};
 $('aPrivBtn').onclick=function(){show('v-priv')};$('privBack').onclick=function(){show('v-auth')};
+$('aMail').addEventListener('input',function(){if(mode==='register'&&$('aUser').value.indexOf('@')>-1)$('aUser').value=''});
 $('aPass').addEventListener('keydown',function(e){if(e.key==='Enter')$('aGo').click()});
 
 $('aGo').onclick=async function(){
@@ -305,12 +319,16 @@ $('aGo').onclick=async function(){
  btn.disabled=true;
  try{
   if(mode==='forgot'){
-   if(!mail){er.textContent='E-postanı yaz.';return}
+   if(!mail||mail.indexOf('@')<0){er.textContent='Şifre yenileme için e-postanı yaz.';return}
    var r0=await sb.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});if(r0.error)throw r0.error;
    setMode('login');$('aInfo').textContent='Şifre yenileme bağlantısı e-postana gönderildi.';return}
   if(mode==='login'){
-   if(!mail||!pw){er.textContent='E-posta ve şifreyi yaz.';return}
-   var r1=await sb.auth.signInWithPassword({email:mail,password:pw});if(r1.error)throw r1.error;await enter(r1.data.user);return}
+   if(!mail||!pw){er.textContent='E-posta veya kullanıcı adı ve şifreyi yaz.';return}
+   if(mail.indexOf('@')>-1){var r1=await sb.auth.signInWithPassword({email:mail,password:pw});if(r1.error)throw r1.error;await enter(r1.data.user);return}
+   var f1=await sb.functions.invoke('login-with-username',{body:{username:mail,password:pw}});
+   if(f1.error||!f1.data)throw new Error('fn_unavailable');
+   if(f1.data.error)throw new Error('Invalid login credentials');
+   var ss=await sb.auth.setSession({access_token:f1.data.access_token,refresh_token:f1.data.refresh_token});if(ss.error)throw ss.error;await enter(ss.data.user);return}
   var fn=$('aFirst').value.trim(),ln=$('aLast').value.trim(),u=$('aUser').value.trim();
   if(!fn||!ln||!mail||!u||!pw){er.textContent='Tüm alanları doldur.';return}
   if(!/^\S+@\S+\.\S+$/.test(mail)){er.textContent='Geçerli bir e-posta yaz.';return}
@@ -396,7 +414,7 @@ function lset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function cnt(e){return e.event_members&&e.event_members[0]?e.event_members[0].count:0}
 function isJ(e){return MINE.some(function(m){return m.event_id===e.id})}
 function score(e){var s=(prof.interests||[]).indexOf(e.category)>-1?3:0;MINE.forEach(function(m){var x=m.events;if(x.category===e.category)s+=2;if(x.sub&&x.sub===e.sub)s+=2});return s}
-function tile(e){return '<button type="button" class="tile" data-open="'+e.id+'"><div class="ti" aria-hidden="true">'+(EMO[e.category]||'✨')+'</div><span class="tag">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span><h3>'+esc(e.title)+'</h3><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district||e.city))+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(tr(e))+'</p><div class="tf"><span>'+cnt(e)+'/'+e.capacity+'</span><span class="more">'+(isJ(e)?'Katıldın':'Detayları gör')+'</span></div></button>'}
+function tile(e){return '<button type="button" class="tile'+(e.is_big?' big':'')+'" data-open="'+e.id+'">'+(e.is_big?'<span class="bigbadge">★ BÜYÜK ETKİNLİK</span>':'')+'<div class="ti" aria-hidden="true">'+(EMO[e.category]||'✨')+'</div><span class="tag">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span><h3>'+esc(e.title)+'</h3><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district||e.city))+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(tr(e))+'</p><div class="tf"><span>'+cnt(e)+'/'+e.capacity+'</span><span class="more">'+(isJ(e)?'Katıldın':'Detayları gör')+'</span></div></button>'}
 function lst(a,m){return a.length?a.map(tile).join(''):'<p class="empty">'+m+'</p>'}
 function renderHome(){
  $('city').innerHTML=opts(CITIES,'Şehir seç');$('city').value=S.city;
@@ -473,7 +491,7 @@ async function renderDetail(){
  else if(full)b='<button class="btn p" disabled style="width:100%">Kontenjan doldu</button>';
  else b='<button class="btn p" data-join="1" type="button" style="width:100%">Katıl</button>';
  var fl=(past||!(joined||mine))?[]:(o[3].data||[]).map(function(x){return x.friend_id}).filter(function(i){return !mem.some(function(m){return m.user_id===i})}),fpm=await profs(fl),invBlock=fl.length?'<h2>Arkadaşını davet et</h2><div class="row"><select class="f" id="invSel" aria-label="Arkadaş">'+fl.map(function(i){return fpm[i]?'<option value="'+i+'">'+esc(nm(fpm[i])||fpm[i].username)+'</option>':''}).join('')+'</select><button class="btn p" type="button" data-einv="1">Davet gönder</button></div>':'';
- $('dCard').innerHTML='<article class="evc"><div class="evi" aria-hidden="true">'+(EMO[e.category]||'✨')+'</div><div class="bd"><p class="meta" style="margin-bottom:6px">'+(own?'Kurucu: '+esc(mine?'Sen':own.username):'')+'<span class="tag" style="float:right">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span></p><h2 style="margin:0 0 6px;font-size:22px">'+esc(e.title)+'</h2><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district?e.district+', ':'')+e.city)+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(tr(e))+'</p>'+(e.description?'<p style="margin:10px 0">'+esc(e.description)+'</p>':'')+'<div class="cnt"><span>'+n+' / '+e.capacity+' katılımcı</span><span>'+Math.max(0,e.capacity-n)+' yer var</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(n/e.capacity*100))+'%"></i></div>'+b+'</div></article><h2>Katılanlar</h2>'+
+ $('dCard').innerHTML='<article class="evc'+(e.is_big?' big':'')+'"><div class="evi" aria-hidden="true">'+(e.is_big?'<span class="bigbadge">★ BÜYÜK ETKİNLİK</span>':'')+(EMO[e.category]||'✨')+'</div><div class="bd"><p class="meta" style="margin-bottom:6px">'+(own?'Kurucu: '+esc(mine?'Sen':own.username):'')+'<span class="tag" style="float:right">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span></p><h2 style="margin:0 0 6px;font-size:22px">'+esc(e.title)+'</h2><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district?e.district+', ':'')+e.city)+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(tr(e))+'</p>'+(e.description?'<p style="margin:10px 0">'+esc(e.description)+'</p>':'')+'<div class="cnt"><span>'+n+' / '+e.capacity+' katılımcı</span><span>'+Math.max(0,e.capacity-n)+' yer var</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(n/e.capacity*100))+'%"></i></div>'+b+'</div></article><h2>Katılanlar</h2>'+
   (past&&joined?'<p class="meta" style="margin-bottom:12px">Birlikte katıldığın kişileri puanlayabilirsin.</p>':'')+(mem.length?'<ul class="mem">'+mem.map(function(m){var p=m.profiles||{},nm=((p.first_name||'')+' '+(p.last_name||'')).trim();return '<li><button type="button" class="mrow" data-user="'+m.user_id+'"><span class="av" aria-hidden="true">'+(p.photo_url?'<img alt="" src="'+esc(p.photo_url)+'">':esc((p.username||'?').charAt(0).toUpperCase()))+'</span><span><b>'+esc(nm||p.username||'')+'</b>'+(nm?'<small>'+esc(p.username)+'</small>':'')+'</span></button>'+(past&&joined&&m.user_id!==me.id?'<div class="rate"><span class="l">Üyelik puanın</span>'+stars('s',rm[m.user_id+':member']||0,m.user_id)+(m.user_id===e.owner?'<span class="l">Liderlik puanın</span>'+stars('l',rm[m.user_id+':leader']||0,m.user_id):'')+'</div>':'')+'</li>'}).join('')+'</ul>':'<p class="meta">Henüz katılan yok.</p>')+invBlock}
 $('dBack').onclick=function(){if(dFrom==='v-me'){renderAgenda();show('v-me')}else show('v-home')};
 document.addEventListener('click',async function(ev){
@@ -537,7 +555,7 @@ async function renderUser(){
  +(p.bio?'<span class="l" style="margin-top:20px">Hakkında</span><p>'+esc(p.bio)+'</p>':'')+(p.interests&&p.interests.length?'<span class="l" style="margin-top:16px">İlgi alanları</span><div class="chips">'+p.interests.map(function(c){return '<span class="chip on">'+esc(c)+'</span>'}).join('')+'</div>':'')
  +(p.events_public?'<h2>Yaklaşan etkinlikler</h2>'+rows(wrap(up),'Yaklaşan etkinlik yok.')+'<h2>Geçmiş etkinlikler</h2>'+rows(wrap(ps),'Henüz geçmiş etkinlik yok.'):'<p class="meta" style="margin-top:24px">Bu kullanıcı etkinliklerini gizlemiş.</p>')
  +'<div class="r2"><button class="btn" type="button" data-'+(blk?'unblock':'block')+'="'+id+'">'+(blk?'Engeli kaldır':'Engelle')+'</button><button class="btn" type="button" data-report="1">Şikâyet et</button></div>'
- +(rpOpen?'<div class="note" style="margin-top:12px"><b>Şikâyet nedeni</b><select class="f" id="rpSel" style="margin:8px 0 12px"><option>Spam veya reklam</option><option>Taciz veya hakaret</option><option>Sahte profil</option><option>Uygunsuz içerik</option><option>Diğer</option></select><button class="btn p" type="button" data-rpsend="1" style="width:100%">Şikâyeti gönder</button></div>':'')}
+ +(rpOpen?'<div class="note" style="margin-top:12px"><b>Şikâyet nedeni</b><select class="f" id="rpSel" style="margin:8px 0 12px"><option>Spam veya reklam</option><option>Taciz veya hakaret</option><option>Sahte profil</option><option>Uygunsuz içerik</option><option>Diğer</option></select><label class="l" for="rpDesc">Açıklama (en az 10 karakter)</label><textarea class="f" id="rpDesc" maxlength="500" placeholder="Ne oldu? Kısaca anlat"></textarea><div class="err" id="rpErr" role="alert"></div><button class="btn p" type="button" data-rpsend="1" style="width:100%;margin-top:8px">Şikâyeti gönder</button></div>':'')}
 $('uBack').onclick=function(){if(uFrom==='v-me'){renderAgenda();show('v-me')}else if(uFrom==='v-detail'&&openEv){show('v-detail')}else if(uFrom==='v-friends'||uFrom==='v-inv'||uFrom==='v-msgs'){goList(uFrom)}else show('v-home')};
 function goList(v){if(v==='v-friends')openFriends();else if(v==='v-inv')openInv();else if(v==='v-msgs')openMsgs()}
 
@@ -598,7 +616,7 @@ document.addEventListener('click',async function(ev){
  if(g=t.closest('[data-block]')){id=g.getAttribute('data-block');r=await sb.rpc('block_user',{p:id});if(r.error){toast(trErr(r.error));return}toast('Kullanıcı engellendi');renderUser();return}
  if(g=t.closest('[data-unblock]')){id=g.getAttribute('data-unblock');r=await sb.rpc('unblock_user',{p:id});if(r.error){toast(trErr(r.error));return}toast('Engel kaldırıldı');if(!$('v-user').classList.contains('hidden'))renderUser();else loadBlocks();return}
  if(t.closest('[data-report]')){rpOpen=true;renderUser();return}
- if(t.closest('[data-rpsend]')){r=await sb.from('reports').insert({reporter:me.id,target:uId,reason:$('rpSel').value});if(r.error){toast(trErr(r.error));return}rpOpen=false;toast('Şikâyetin alındı');renderUser();return}
+ if(t.closest('[data-rpsend]')){var dt=$('rpDesc').value.trim();if(dt.length<10){$('rpErr').textContent='Açıklama en az 10 karakter olmalı ('+dt.length+'/10).';return}r=await sb.from('reports').insert({reporter:me.id,target:uId,reason:$('rpSel').value,details:dt});if(r.error){toast(trErr(r.error));return}rpOpen=false;toast('Şikâyetin alındı');renderUser();return}
  var s=t.closest('[data-s],[data-l]');
  if(s&&s.getAttribute('data-t')){var k=s.hasAttribute('data-s')?'member':'leader',sc=+(s.getAttribute('data-s')||s.getAttribute('data-l'));r=await sb.from('ratings').upsert({rater:me.id,target:s.getAttribute('data-t'),kind:k,score:sc},{onConflict:'rater,target,kind'});if(r.error){toast('Puan verilemedi: '+trErr(r.error));return}toast('Puanın kaydedildi');if(!$('v-detail').classList.contains('hidden'))renderDetail();else if(!$('v-user').classList.contains('hidden'))renderUser()}
 });
@@ -730,7 +748,7 @@ async function renderAdmin(){
  var h='';
  if(admT==='rp'){
   var r=await sb.rpc('admin_reports'),a=r.data||[];
-  h=a.length?'<ul class="mem">'+a.map(function(x){return '<li class="note" style="margin:0"><b>'+esc(x.reporter)+' → '+esc(x.target)+'</b>'+esc(x.reason)+'<small style="display:block;margin:4px 0 8px">'+esc(new Date(x.created_at).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}))+'</small><div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn" type="button" data-user="'+x.target_id+'">Profili aç</button><button class="btn p" type="button" data-rpdel="'+x.id+'">Kapat</button></div></li>'}).join('')+'</ul>':'<p class="empty">Bekleyen şikâyet yok.</p>'}
+  h=a.length?'<ul class="mem">'+a.map(function(x){return '<li class="note" style="margin:0"><b>'+esc(x.reporter)+' → '+esc(x.target)+'</b>'+esc(x.reason)+'<span style="display:block;margin:6px 0;color:var(--text)">'+esc(x.details||'')+'</span><small style="display:block;margin:4px 0 8px">'+esc(new Date(x.created_at).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}))+'</small><div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn" type="button" data-user="'+x.target_id+'">Profili aç</button><button class="btn p" type="button" data-rpdel="'+x.id+'">Kapat</button></div></li>'}).join('')+'</ul>':'<p class="empty">Bekleyen şikâyet yok.</p>'}
  else if(admT==='ev'){
   var e=await sb.from('events').select('id,title,city,event_date,event_time,end_time,is_big').order('event_date',{ascending:false}).limit(100),ev=(e.data||[]).filter(function(x){return !ended(x)});
   h=ev.length?'<ul class="mem">'+ev.map(function(x){return '<li class="note" style="margin:0"><b>'+esc(x.title)+(x.is_big?' · Büyük etkinlik':'')+'</b>'+esc(x.city+' · '+fmtDate(x.event_date)+' · '+tr(x))+'<div class="btns" style="grid-template-columns:1fr 1fr;margin-top:8px"><button class="btn'+(x.is_big?'':' p')+'" type="button" data-adbig="'+x.id+'" data-on="'+(x.is_big?'0':'1')+'">'+(x.is_big?'Büyüğü kaldır':'Büyük yap')+'</button>'+(admCx===x.id?'<button class="btn p" type="button" data-adevdel="'+x.id+'">Evet, sil</button>':'<button class="btn" type="button" data-adevask="'+x.id+'">Sil</button>')+'</div></li>'}).join('')+'</ul>':'<p class="empty">Yaklaşan etkinlik yok.</p>'}
