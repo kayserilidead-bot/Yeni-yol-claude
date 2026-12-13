@@ -327,6 +327,7 @@ $('aGo').onclick=async function(){
    if(mail.indexOf('@')>-1){var r1=await sb.auth.signInWithPassword({email:mail,password:pw});if(r1.error)throw r1.error;await enter(r1.data.user);return}
    var f1=await sb.functions.invoke('login-with-username',{body:{username:mail,password:pw}});
    if(f1.error||!f1.data)throw new Error('fn_unavailable');
+   if(f1.data.error==='server')throw new Error('fn_unavailable');
    if(f1.data.error)throw new Error('Invalid login credentials');
    var ss=await sb.auth.setSession({access_token:f1.data.access_token,refresh_token:f1.data.refresh_token});if(ss.error)throw ss.error;await enter(ss.data.user);return}
   var fn=$('aFirst').value.trim(),ln=$('aLast').value.trim(),u=$('aUser').value.trim();
