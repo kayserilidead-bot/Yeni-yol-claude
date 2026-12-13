@@ -223,6 +223,17 @@ button.mrow{cursor:pointer}
 <section id="v-user" class="hidden"><button class="btn" id="uBack" type="button" style="padding:0 18px;margin-bottom:12px">Geri</button><div id="uBox"></div></section>
 <section id="v-friends" class="hidden"><button class="btn" data-go="v-me" type="button" style="padding:0 18px">Geri</button><h1 style="margin-top:12px">Arkadaşlarım</h1><input class="f" id="frQ" aria-label="Kullanıcı adı ara" placeholder="Kullanıcı adı ara ve arkadaş ekle" autocomplete="off" autocapitalize="none"><div id="frRes" style="margin:12px 0 20px"></div><h2 style="margin-top:0">Arkadaşların</h2><div id="frList"></div></section>
 <section id="v-inv" class="hidden"><button class="btn" data-go="v-me" type="button" style="padding:0 18px">Geri</button><h1 style="margin-top:12px">Davetler</h1><div class="seg" id="ivTabs" style="grid-template-columns:repeat(3,1fr)"></div><div id="ivBox"></div></section>
+<section id="v-evedit" class="hidden"><h1>Etkinliği düzenle</h1>
+ <div class="fld"><label class="l" for="xTitle">Etkinlik adı</label><input class="f" id="xTitle" maxlength="60" autocomplete="off"></div>
+ <div class="row fld"><div><label class="l" for="xDate">Tarih</label><input class="f" type="date" id="xDate"></div><div><label class="l" for="xTime">Saat</label><input class="f" type="time" id="xTime"></div></div>
+ <div class="fld"><label class="l" for="xEnd">Bitiş saati (isteğe bağlı)</label><input class="f" type="time" id="xEnd"></div>
+ <div class="fld"><label class="l" for="xVenue">Mekan veya adres</label><input class="f" id="xVenue" maxlength="80" autocomplete="off"></div>
+ <div class="fld"><label class="l" for="xCap">Kontenjan</label><input class="f" type="number" id="xCap" min="1" max="5000" inputmode="numeric"><p class="meta" id="xCapNote" style="margin-top:6px"></p></div>
+ <div class="fld"><label class="l" for="xDesc">Açıklama</label><textarea class="f" id="xDesc" maxlength="400"></textarea></div>
+ <p class="meta">Tarih veya saati değiştirirsen katılımcılara bildirim gider.</p>
+ <div class="err" id="xErr" role="alert"></div>
+ <div class="btns" style="margin-top:12px"><button class="btn" id="xCancel" type="button">Vazgeç</button><button class="btn p" id="xSave" type="button">Kaydet</button></div>
+</section>
 <section id="v-admin" class="hidden"><button class="btn" data-go="v-me" type="button" style="padding:0 18px">Geri</button><h1 style="margin-top:12px">Yönetici paneli</h1><p class="meta" id="admStats" style="margin:-8px 0 12px"></p><div class="seg" id="admTabs" style="grid-template-columns:repeat(3,1fr)"></div><div id="admBox"></div></section>
 <section id="v-ads" class="hidden">
  <div class="top"><h1>İlanlar</h1><button class="btn p" id="adNew" type="button">İlan ver</button></div>
@@ -279,7 +290,7 @@ var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(t){var el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);setTimeout(function(){el.remove()},2400)}
 var CATS=['Sosyalleşme','Spor','Sanat','Müzik','Yemek','Doğa','Oyun'];
-var VIEWS=['v-auth','v-priv','v-recov','v-home','v-create','v-detail','v-me','v-edit','v-user','v-friends','v-inv','v-msgs','v-chat','v-nt','v-groups','v-grnew','v-group','v-ads','v-adnew','v-admin'],NAVV={'v-home':'home','v-detail':'home','v-create':'create','v-me':'me','v-edit':'me','v-user':'me','v-friends':'me','v-inv':'me','v-msgs':'me','v-chat':'me','v-nt':'me','v-groups':'groups','v-grnew':'groups','v-group':'groups','v-ads':'ads','v-adnew':'ads','v-admin':'me'};
+var VIEWS=['v-auth','v-priv','v-recov','v-home','v-create','v-detail','v-me','v-edit','v-user','v-friends','v-inv','v-msgs','v-chat','v-nt','v-groups','v-grnew','v-group','v-ads','v-adnew','v-admin','v-evedit'],NAVV={'v-home':'home','v-detail':'home','v-create':'create','v-me':'me','v-edit':'me','v-user':'me','v-friends':'me','v-inv':'me','v-msgs':'me','v-chat':'me','v-nt':'me','v-groups':'groups','v-grnew':'groups','v-group':'groups','v-ads':'ads','v-adnew':'ads','v-admin':'me','v-evedit':'home'};
 var me=null,prof=null,mode='login',rInts=[],eInts=[],lastV='v-auth';
 
 function show(id){lastV=id;VIEWS.forEach(function(v){$(v).classList.toggle('hidden',v!==id)});var app=!!NAVV[id];$('hdr').classList.toggle('hidden',!app);$('nav').classList.toggle('hidden',!app);
@@ -487,7 +498,7 @@ async function renderDetail(){
  var o=await Promise.all([sb.from('profiles').select('username').eq('id',e.owner).single(),sb.from('event_members').select('user_id,profiles(username,first_name,last_name,photo_url)').eq('event_id',e.id),sb.from('ratings').select('target,kind,score').eq('rater',me.id),sb.from('friendships').select('friend_id').eq('user_id',me.id)]);
  var rm={};(o[2].data||[]).forEach(function(x){rm[x.target+':'+x.kind]=x.score});var own=o[0].data,mem=o[1].data||[],n=mem.length,past=ended(e),joined=mem.some(function(m){return m.user_id===me.id}),mine=e.owner===me.id,full=n>=e.capacity,b;
  if(past)b='<button class="btn p" disabled style="width:100%">Etkinlik sona erdi</button>';
- else if(mine)b=cx?'<div class="note"><b>Etkinlik iptal edilsin mi?</b>Katılımcılara bildirim gider.<div class="btns" style="margin-top:12px"><button class="btn" data-cxno="1" type="button">Vazgeç</button><button class="btn p" data-cx="1" type="button">Evet, iptal et</button></div></div>':'<button class="btn" data-cxask="1" type="button" style="width:100%">Etkinliği iptal et</button>';
+ else if(mine)b=cx?'<div class="note"><b>Etkinlik iptal edilsin mi?</b>Katılımcılara bildirim gider.<div class="btns" style="margin-top:12px"><button class="btn" data-cxno="1" type="button">Vazgeç</button><button class="btn p" data-cx="1" type="button">Evet, iptal et</button></div></div>':'<div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn" data-evedit="1" type="button">Düzenle</button><button class="btn" data-cxask="1" type="button">Etkinliği iptal et</button></div>';
  else if(joined)b='<button class="btn" data-leave="1" type="button" style="width:100%">Katıldın · Vazgeç</button>';
  else if(full)b='<button class="btn p" disabled style="width:100%">Kontenjan doldu</button>';
  else b='<button class="btn p" data-join="1" type="button" style="width:100%">Katıl</button>';
@@ -769,6 +780,30 @@ document.addEventListener('click',async function(ev){
  if(g=t.closest('[data-adevdel]')){r=await sb.rpc('admin_delete_event',{p_id:g.getAttribute('data-adevdel')});if(r.error){toast(trErr(r.error));return}admCx='';toast('Etkinlik silindi');renderAdmin();return}
  if(g=t.closest('[data-addelad]')){r=await sb.rpc('admin_delete_ad',{p_id:g.getAttribute('data-addelad')});if(r.error){toast(trErr(r.error));return}admCx='';toast('İlan silindi');renderAdmin()}
 });
+
+/* ---- Etkinlik düzenleme ---- */
+var xMin=1;
+async function openEvEdit(){
+ var e=openEv;if(!e||e.owner!==me.id||ended(e))return;
+ var m=await sb.from('event_members').select('user_id').eq('event_id',e.id);xMin=Math.max(1,(m.data||[]).length);
+ $('xTitle').value=e.title;$('xDate').value=e.event_date;$('xDate').min=TD;$('xTime').value=hm(e.event_time);$('xEnd').value=e.end_time?hm(e.end_time):'';
+ $('xVenue').value=e.venue||'';$('xCap').value=e.capacity;$('xDesc').value=e.description||'';$('xErr').textContent='';
+ $('xCapNote').textContent='Şu an '+xMin+' kişi katıldı, kontenjan bundan az olamaz.';show('v-evedit')}
+$('xCancel').onclick=function(){show('v-detail');renderDetail()};
+$('xSave').onclick=async function(){
+ var e=openEv,er=$('xErr'),t=$('xTitle').value.trim(),d=$('xDate').value,tm=$('xTime').value,en=$('xEnd').value,cap=+$('xCap').value;er.textContent='';
+ if(!e||e.owner!==me.id)return;
+ if(!t||!d||!tm){er.textContent='Ad, tarih ve saat zorunlu.';return}
+ if(d<TD){er.textContent='Etkinlik tarihi geçmiş olamaz.';return}
+ if(en&&en===tm){er.textContent='Bitiş saati başlangıçla aynı olamaz.';return}
+ if(ended({event_date:d,event_time:tm,end_time:en||null})){er.textContent='Bu etkinlik zaten bitmiş görünüyor. Tarih ve saati kontrol et.';return}
+ if(!(cap>=1&&cap<=5000)){er.textContent='Kontenjan 1 ile 5000 arasında olmalı.';return}
+ if(cap<xMin){er.textContent='Kontenjan katılan kişi sayısından ('+xMin+') az olamaz.';return}
+ $('xSave').disabled=true;
+ try{var r=await sb.from('events').update({title:t,event_date:d,event_time:tm,end_time:en||null,venue:$('xVenue').value.trim(),capacity:cap,description:$('xDesc').value.trim()}).eq('id',e.id).eq('owner',me.id).select().single();
+  if(r.error)throw r.error;openEv=Object.assign({},e,r.data);toast('Etkinlik güncellendi');show('v-detail');renderDetail();loadEvents()}
+ catch(x){er.textContent=trErr(x)}finally{$('xSave').disabled=false}};
+document.addEventListener('click',function(ev){if(ev.target.closest('[data-evedit]')&&!$('v-detail').classList.contains('hidden'))openEvEdit()});
 
 /* ---- Başlangıç ---- */
 (async function boot(){
