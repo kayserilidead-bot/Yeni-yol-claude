@@ -137,6 +137,16 @@ button.mrow{cursor:pointer}
 .evc.big .evi{background:linear-gradient(135deg,#3b1d52,#7a2745 55%,#c2751d);position:relative}
 .evc.big .evi .bigbadge{top:12px;left:12px}
 :root[data-theme=black] .tile.big,:root[data-theme=black] .evc.big .evi{background:linear-gradient(160deg,#2a2a2c,#4a4033 55%,#7a5b25)}
+.ti{overflow:hidden}.ti img{width:100%;height:100%;object-fit:cover}
+.cvrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.cvp{flex:0 0 88px;height:88px;border-radius:14px;border:2px solid transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:600 11px 'DM Sans',sans-serif;padding:4px;overflow:hidden;position:relative}
+.cvp span{font-size:28px;line-height:1}
+.cvp small{font-size:11px;text-align:center;line-height:1.1}
+.cvp[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--acc2)}
+.cvp.up{background:var(--card);border:1px dashed var(--line);color:var(--text)}
+.cvp.up[aria-pressed=true]{border:2px solid #fff}
+.cvp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cvp img+small{position:relative;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -191,6 +201,7 @@ button.mrow{cursor:pointer}
  <div class="fld"><label class="l" for="cTitle">Etkinlik adı</label><input class="f" id="cTitle" maxlength="60" autocomplete="off"></div>
  <div class="fld"><span class="l">Kategori</span><div class="chips" id="cCats"></div></div>
  <div class="fld"><label class="l" for="cSub">Alt başlık</label><select class="f" id="cSub"></select></div>
+ <div class="fld" id="cCovBox"></div><input type="file" id="cCovFile" accept="image/*" class="hidden">
  <div class="row fld"><div><label class="l" for="cDate">Tarih</label><input class="f" type="date" id="cDate"></div><div><label class="l" for="cTime">Saat</label><input class="f" type="time" id="cTime"></div></div>
  <div class="fld"><label class="l" for="cEnd">Bitiş saati (isteğe bağlı)</label><input class="f" type="time" id="cEnd"><p class="meta" style="margin-top:6px">Boş bırakırsan etkinlik başlangıçtan 3 saat sonra biter. Bitiş saati başlangıçtan önceyse ertesi güne sarkar.</p></div>
  <div class="row fld"><div><label class="l" for="cCity">İl</label><select class="f" id="cCity"></select></div><div><label class="l" for="cDist">İlçe</label><select class="f" id="cDist"></select></div></div>
@@ -230,6 +241,7 @@ button.mrow{cursor:pointer}
  <div class="fld"><label class="l" for="xVenue">Mekan veya adres</label><input class="f" id="xVenue" maxlength="80" autocomplete="off"></div>
  <div class="fld"><label class="l" for="xCap">Kontenjan</label><input class="f" type="number" id="xCap" min="1" max="5000" inputmode="numeric"><p class="meta" id="xCapNote" style="margin-top:6px"></p></div>
  <div class="fld"><label class="l" for="xDesc">Açıklama</label><textarea class="f" id="xDesc" maxlength="400"></textarea></div>
+ <div class="fld" id="xCovBox"></div><input type="file" id="xCovFile" accept="image/*" class="hidden">
  <p class="meta">Tarih veya saati değiştirirsen katılımcılara bildirim gider.</p>
  <div class="err" id="xErr" role="alert"></div>
  <div class="btns" style="margin-top:12px"><button class="btn" id="xCancel" type="button">Vazgeç</button><button class="btn p" id="xSave" type="button">Kaydet</button></div>
@@ -289,6 +301,7 @@ var sb=supabase.createClient(CFG.url,CFG.key);
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(t){var el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);setTimeout(function(){el.remove()},2400)}
+function su(u){return typeof u==='string'&&u.indexOf(CFG.url+'/storage/v1/object/public/')===0&&!/["'()\s<>]/.test(u)?u:''}
 var CATS=['Sosyalleşme','Spor','Sanat','Müzik','Yemek','Doğa','Oyun'];
 var VIEWS=['v-auth','v-priv','v-recov','v-home','v-create','v-detail','v-me','v-edit','v-user','v-friends','v-inv','v-msgs','v-chat','v-nt','v-groups','v-grnew','v-group','v-ads','v-adnew','v-admin','v-evedit'],NAVV={'v-home':'home','v-detail':'home','v-create':'create','v-me':'me','v-edit':'me','v-user':'me','v-friends':'me','v-inv':'me','v-msgs':'me','v-chat':'me','v-nt':'me','v-groups':'groups','v-grnew':'groups','v-group':'groups','v-ads':'ads','v-adnew':'ads','v-admin':'me','v-evedit':'home'};
 var me=null,prof=null,mode='login',rInts=[],eInts=[],lastV='v-auth';
@@ -305,6 +318,7 @@ function trErr(e){var m=((e&&e.message)||'').toLowerCase(),c=((e&&e.code)||'').t
  if(m.indexOf('rate limit')>-1||c.indexOf('rate_limit')>-1||m.indexOf('too many')>-1)return 'Çok sık denedin. Biraz bekleyip tekrar dene.';
  if(m.indexOf('database error saving new user')>-1)return 'Kayıt tamamlanamadı. Kullanıcı adı alınmış ya da geçersiz olabilir.';
  if(m.indexOf('password')>-1&&m.indexOf('characters')>-1)return 'Şifre en az 6 karakter olmalı.';
+ if(m.indexOf('resim yüklenemedi')>-1)return 'Resim yüklenemedi. Başka bir resim dene.';
  if(m.indexOf('kontenjan')>-1)return 'Kontenjan dolu.';
  if(m.indexOf('sona erdi')>-1)return 'Etkinlik sona erdi.';
  if(m.indexOf('row-level security')>-1)return 'Bu işlem için yetkin yok ya da etkinlik tarihi geçmiş.';
@@ -370,8 +384,8 @@ async function enter(user){
 function render(){
  $('meName').textContent=prof.username;
  var n=((prof.first_name||'')+' '+(prof.last_name||'')).trim();$('pfFull').textContent=n?(prof.age?n+', '+prof.age:n):'Henüz isim eklenmedi';
- $('pfImg').innerHTML=prof.photo_url?'<img alt="Profil resmi" src="'+esc(prof.photo_url)+'">':'<span aria-hidden="true">'+esc(prof.username.charAt(0).toUpperCase())+'</span>';
- $('pfCov').style.backgroundImage=prof.cover_url?'url("'+prof.cover_url.replace(/"/g,'%22')+'")':'';
+ $('pfImg').innerHTML=su(prof.photo_url)?'<img alt="Profil resmi" src="'+esc(su(prof.photo_url))+'">':'<span aria-hidden="true">'+esc(prof.username.charAt(0).toUpperCase())+'</span>';
+ $('pfCov').style.backgroundImage=su(prof.cover_url)?'url("'+su(prof.cover_url)+'")':'';
  $('pfInfo').innerHTML=(prof.bio?'<span class="l">Hakkında</span><p style="margin-bottom:20px">'+esc(prof.bio)+'</p>':'')+(prof.interests&&prof.interests.length?'<span class="l">İlgi alanları</span><div class="chips" style="margin-bottom:24px">'+prof.interests.map(function(c){return '<span class="chip on">'+esc(c)+'</span>'}).join('')+'</div>':'');
  $('histSw').setAttribute('aria-checked',prof.events_public?'true':'false');$('bAdm').classList.toggle('hidden',!prof.is_admin)}
 
@@ -426,7 +440,7 @@ function lset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function cnt(e){return e.event_members&&e.event_members[0]?e.event_members[0].count:0}
 function isJ(e){return MINE.some(function(m){return m.event_id===e.id})}
 function score(e){var s=(prof.interests||[]).indexOf(e.category)>-1?3:0;MINE.forEach(function(m){var x=m.events;if(x.category===e.category)s+=2;if(x.sub&&x.sub===e.sub)s+=2});return s}
-function tile(e){return '<button type="button" class="tile'+(e.is_big?' big':'')+'" data-open="'+e.id+'">'+(e.is_big?'<span class="bigbadge">★ BÜYÜK ETKİNLİK</span>':'')+'<div class="ti" aria-hidden="true">'+(EMO[e.category]||'✨')+'</div><span class="tag">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span><h3>'+esc(e.title)+'</h3><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district||e.city))+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(tr(e))+'</p><div class="tf"><span>'+cnt(e)+'/'+e.capacity+'</span><span class="more">'+(isJ(e)?'Katıldın':'Detayları gör')+'</span></div></button>'}
+function tile(e){return '<button type="button" class="tile'+(e.is_big?' big':'')+'" data-open="'+e.id+'">'+(e.is_big?'<span class="bigbadge">★ BÜYÜK ETKİNLİK</span>':'')+tiHTML(e)+'<span class="tag">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span><h3>'+esc(e.title)+'</h3><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district||e.city))+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(tr(e))+'</p><div class="tf"><span>'+cnt(e)+'/'+e.capacity+'</span><span class="more">'+(isJ(e)?'Katıldın':'Detayları gör')+'</span></div></button>'}
 function lst(a,m){return a.length?a.map(tile).join(''):'<p class="empty">'+m+'</p>'}
 function renderHome(){
  $('city').innerHTML=opts(CITIES,'Şehir seç');$('city').value=S.city;
@@ -470,9 +484,9 @@ function startLoc(){var f='';try{f=localStorage.getItem('yeniyol_loc')||''}catch
 function fillCDist(){var c=$('cCity').value;$('cDist').innerHTML=opts(TR[c]||[],c?'İlçe seç':'Önce il seç');$('cDist').disabled=!c}
 function openCreate(){
  ['cTitle','cVenue','cDesc','cDate','cTime','cEnd'].forEach(function(i){$(i).value=''});$('cCap').value='25';$('cErr').textContent='';$('cDate').min=TD;
- cCat='Sosyalleşme';chips($('cCats'),[cCat],'data-cc');$('cSub').innerHTML=opts(SUB[cCat]||[],'Alt başlık (isteğe bağlı)');
+ cCat='Sosyalleşme';chips($('cCats'),[cCat],'data-cc');$('cSub').innerHTML=opts(SUB[cCat]||[],'Alt başlık (isteğe bağlı)');CV.c={mode:'auto',key:'',file:null,prev:''};renderCov('c');
  $('cCity').innerHTML=opts(CITIES,'İl seç');$('cCity').value=S.city;fillCDist();show('v-create')}
-$('cCats').addEventListener('click',function(e){var c=e.target.getAttribute('data-cc');if(c){cCat=c;chips($('cCats'),[cCat],'data-cc');$('cSub').innerHTML=opts(SUB[cCat]||[],'Alt başlık (isteğe bağlı)')}});
+$('cCats').addEventListener('click',function(e){var c=e.target.getAttribute('data-cc');if(c){cCat=c;chips($('cCats'),[cCat],'data-cc');$('cSub').innerHTML=opts(SUB[cCat]||[],'Alt başlık (isteğe bağlı)');if(CV.c.mode==='preset')CV.c={mode:'auto',key:'',file:null,prev:''};renderCov('c')}});
 $('cCity').addEventListener('change',fillCDist);
 $('cGo').onclick=async function(){
  var er=$('cErr'),t=$('cTitle').value.trim(),d=$('cDate').value,tm=$('cTime').value,c=$('cCity').value,di=$('cDist').value,cap=+$('cCap').value;er.textContent='';
@@ -482,7 +496,7 @@ $('cGo').onclick=async function(){
  if(ended({event_date:d,event_time:tm,end_time:en||null})){er.textContent='Bu etkinlik zaten bitmiş görünüyor. Tarih ve saati kontrol et.';return}
  if(!(cap>=1&&cap<=5000)){er.textContent='Kontenjan 1 ile 5000 arasında olmalı.';return}
  $('cGo').disabled=true;
- try{var r=await sb.from('events').insert({owner:me.id,title:t,category:cCat,sub:$('cSub').value||null,description:$('cDesc').value.trim(),event_date:d,event_time:tm,end_time:en||null,city:c,district:di,venue:$('cVenue').value.trim(),capacity:cap}).select().single();
+ try{var cu=await coverValue('c');var r=await sb.from('events').insert({cover_url:cu,owner:me.id,title:t,category:cCat,sub:$('cSub').value||null,description:$('cDesc').value.trim(),event_date:d,event_time:tm,end_time:en||null,city:c,district:di,venue:$('cVenue').value.trim(),capacity:cap}).select().single();
   if(r.error)throw r.error;
   if(!S.city){S.city=c;lset('yeniyol_city',c)}
   openEv=Object.assign({},r.data,{event_members:[{count:1}]});dFrom='v-home';cx=false;toast('Etkinlik yayınlandı');show('v-detail');renderDetail();loadEvents()}
@@ -503,8 +517,8 @@ async function renderDetail(){
  else if(full)b='<button class="btn p" disabled style="width:100%">Kontenjan doldu</button>';
  else b='<button class="btn p" data-join="1" type="button" style="width:100%">Katıl</button>';
  var fl=(past||!(joined||mine))?[]:(o[3].data||[]).map(function(x){return x.friend_id}).filter(function(i){return !mem.some(function(m){return m.user_id===i})}),fpm=await profs(fl),invBlock=fl.length?'<h2>Arkadaşını davet et</h2><div class="row"><select class="f" id="invSel" aria-label="Arkadaş">'+fl.map(function(i){return fpm[i]?'<option value="'+i+'">'+esc(nm(fpm[i])||fpm[i].username)+'</option>':''}).join('')+'</select><button class="btn p" type="button" data-einv="1">Davet gönder</button></div>':'';
- $('dCard').innerHTML='<article class="evc'+(e.is_big?' big':'')+'"><div class="evi" aria-hidden="true">'+(e.is_big?'<span class="bigbadge">★ BÜYÜK ETKİNLİK</span>':'')+(EMO[e.category]||'✨')+'</div><div class="bd"><p class="meta" style="margin-bottom:6px">'+(own?'Kurucu: '+esc(mine?'Sen':own.username):'')+'<span class="tag" style="float:right">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span></p><h2 style="margin:0 0 6px;font-size:22px">'+esc(e.title)+'</h2><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district?e.district+', ':'')+e.city)+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(tr(e))+'</p>'+(e.description?'<p style="margin:10px 0">'+esc(e.description)+'</p>':'')+'<div class="cnt"><span>'+n+' / '+e.capacity+' katılımcı</span><span>'+Math.max(0,e.capacity-n)+' yer var</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(n/e.capacity*100))+'%"></i></div>'+b+'</div></article><h2>Katılanlar</h2>'+
-  (past&&joined?'<p class="meta" style="margin-bottom:12px">Birlikte katıldığın kişileri puanlayabilirsin.</p>':'')+(mem.length?'<ul class="mem">'+mem.map(function(m){var p=m.profiles||{},nm=((p.first_name||'')+' '+(p.last_name||'')).trim();return '<li><button type="button" class="mrow" data-user="'+m.user_id+'"><span class="av" aria-hidden="true">'+(p.photo_url?'<img alt="" src="'+esc(p.photo_url)+'">':esc((p.username||'?').charAt(0).toUpperCase()))+'</span><span><b>'+esc(nm||p.username||'')+'</b>'+(nm?'<small>'+esc(p.username)+'</small>':'')+'</span></button>'+(past&&joined&&m.user_id!==me.id?'<div class="rate"><span class="l">Üyelik puanın</span>'+stars('s',rm[m.user_id+':member']||0,m.user_id)+(m.user_id===e.owner?'<span class="l">Liderlik puanın</span>'+stars('l',rm[m.user_id+':leader']||0,m.user_id):'')+'</div>':'')+'</li>'}).join('')+'</ul>':'<p class="meta">Henüz katılan yok.</p>')+invBlock}
+ $('dCard').innerHTML='<article class="evc'+(e.is_big?' big':'')+'">'+eviHTML(e)+'<div class="bd"><p class="meta" style="margin-bottom:6px">'+(own?'Kurucu: '+esc(mine?'Sen':own.username):'')+'<span class="tag" style="float:right">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span></p><h2 style="margin:0 0 6px;font-size:22px">'+esc(e.title)+'</h2><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district?e.district+', ':'')+e.city)+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(tr(e))+'</p>'+(e.description?'<p style="margin:10px 0">'+esc(e.description)+'</p>':'')+'<div class="cnt"><span>'+n+' / '+e.capacity+' katılımcı</span><span>'+Math.max(0,e.capacity-n)+' yer var</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(n/e.capacity*100))+'%"></i></div>'+b+'</div></article><h2>Katılanlar</h2>'+
+  (past&&joined?'<p class="meta" style="margin-bottom:12px">Birlikte katıldığın kişileri puanlayabilirsin.</p>':'')+(mem.length?'<ul class="mem">'+mem.map(function(m){var p=m.profiles||{},nm=((p.first_name||'')+' '+(p.last_name||'')).trim();return '<li><button type="button" class="mrow" data-user="'+m.user_id+'"><span class="av" aria-hidden="true">'+(su(p.photo_url)?'<img alt="" src="'+esc(su(p.photo_url))+'">':esc((p.username||'?').charAt(0).toUpperCase()))+'</span><span><b>'+esc(nm||p.username||'')+'</b>'+(nm?'<small>'+esc(p.username)+'</small>':'')+'</span></button>'+(past&&joined&&m.user_id!==me.id?'<div class="rate"><span class="l">Üyelik puanın</span>'+stars('s',rm[m.user_id+':member']||0,m.user_id)+(m.user_id===e.owner?'<span class="l">Liderlik puanın</span>'+stars('l',rm[m.user_id+':leader']||0,m.user_id):'')+'</div>':'')+'</li>'}).join('')+'</ul>':'<p class="meta">Henüz katılan yok.</p>')+invBlock}
 $('dBack').onclick=function(){if(dFrom==='v-me'){renderAgenda();show('v-me')}else show('v-home')};
 document.addEventListener('click',async function(ev){
  var t=ev.target,g;
@@ -526,7 +540,7 @@ $('nav').addEventListener('click',function(e){var b=e.target.closest('[data-t]')
 
 /* ---- Arkadaşlar, mesajlar, profiller ---- */
 var uId='',uFrom='v-home',chU='',pollT=null,rpOpen=false,fT=null;
-function avh(p){return '<span class="av" aria-hidden="true">'+(p&&p.photo_url?'<img alt="" src="'+esc(p.photo_url)+'">':esc(((p&&p.username)||'?').charAt(0).toUpperCase()))+'</span>'}
+function avh(p){return '<span class="av" aria-hidden="true">'+(p&&su(p.photo_url)?'<img alt="" src="'+esc(su(p.photo_url))+'">':esc(((p&&p.username)||'?').charAt(0).toUpperCase()))+'</span>'}
 function nm(p){return ((p.first_name||'')+' '+(p.last_name||'')).trim()}
 function prow(p,extra){return '<li class="frow"><button type="button" class="mrow" data-user="'+p.id+'">'+avh(p)+'<span><b>'+esc(nm(p)||p.username)+'</b>'+(nm(p)?'<small>'+esc(p.username)+'</small>':'')+'</span></button>'+(extra||'')+'</li>'}
 async function profs(ids){var m={};if(!ids.length)return m;var r=await sb.from('profiles').select('id,username,first_name,last_name,photo_url').in('id',ids);(r.data||[]).forEach(function(p){m[p.id]=p});return m}
@@ -561,7 +575,7 @@ async function renderUser(){
  var fb=isF?'<button class="btn" type="button" data-unfr="'+id+'">Arkadaşlıktan çıkar</button>':recv?'<button class="btn p" type="button" data-accfr="'+id+'">İsteği kabul et</button>':sent?'<button class="btn" type="button" disabled>İstek gönderildi</button>':'<button class="btn p" type="button" data-addfr="'+id+'"'+(blk?' disabled':'')+'>Arkadaş ekle</button>';
  var up=evs.filter(function(e){return !ended(e)}).sort(function(a,b){return a.event_date.localeCompare(b.event_date)}),ps=evs.filter(function(e){return ended(e)}).sort(function(a,b){return b.event_date.localeCompare(a.event_date)});
  var wrap=function(a){return a.map(function(e){return {events:e}})};
- $('uBox').innerHTML='<div class="cov" style="'+(p.cover_url?'background-image:url(\''+esc(p.cover_url)+'\')':'')+'"></div><div class="pf"><div class="pfp static">'+(p.photo_url?'<img alt="" src="'+esc(p.photo_url)+'">':'<span>'+esc(p.username.charAt(0).toUpperCase())+'</span>')+'</div><h2 class="pfn" style="margin-top:12px">'+esc(p.username)+'</h2><p class="meta">'+esc(nm(p)?(p.age?nm(p)+', '+p.age:nm(p)):'')+'</p>'+scoreBoxes(rs)+'</div>'
+ $('uBox').innerHTML='<div class="cov" style="'+(su(p.cover_url)?'background-image:url(\''+su(p.cover_url)+'\')':'')+'"></div><div class="pf"><div class="pfp static">'+(su(p.photo_url)?'<img alt="" src="'+esc(su(p.photo_url))+'">':'<span>'+esc(p.username.charAt(0).toUpperCase())+'</span>')+'</div><h2 class="pfn" style="margin-top:12px">'+esc(p.username)+'</h2><p class="meta">'+esc(nm(p)?(p.age?nm(p)+', '+p.age:nm(p)):'')+'</p>'+scoreBoxes(rs)+'</div>'
  +'<div class="r2" style="margin:0 0 16px">'+fb+'<button class="btn" type="button" data-msg="'+id+'">Mesaj gönder</button></div>'
  +'<p class="meta" style="margin-top:12px">Puan vermek için ortak etkinliğin sayfasındaki Katılanlar listesini kullan (etkinlik bittikten sonra).</p>'
  +(p.bio?'<span class="l" style="margin-top:20px">Hakkında</span><p>'+esc(p.bio)+'</p>':'')+(p.interests&&p.interests.length?'<span class="l" style="margin-top:16px">İlgi alanları</span><div class="chips">'+p.interests.map(function(c){return '<span class="chip on">'+esc(c)+'</span>'}).join('')+'</div>':'')
@@ -788,7 +802,8 @@ async function openEvEdit(){
  var m=await sb.from('event_members').select('user_id').eq('event_id',e.id);xMin=Math.max(1,(m.data||[]).length);
  $('xTitle').value=e.title;$('xDate').value=e.event_date;$('xDate').min=TD;$('xTime').value=hm(e.event_time);$('xEnd').value=e.end_time?hm(e.end_time):'';
  $('xVenue').value=e.venue||'';$('xCap').value=e.capacity;$('xDesc').value=e.description||'';$('xErr').textContent='';
- $('xCapNote').textContent='Şu an '+xMin+' kişi katıldı, kontenjan bundan az olamaz.';show('v-evedit')}
+ $('xCapNote').textContent='Şu an '+xMin+' kişi katıldı, kontenjan bundan az olamaz.';
+ var cvu=su(e.cover_url),cvk=(e.cover_url||'').indexOf('preset:')===0?e.cover_url.slice(7):'';CV.x=cvu?{mode:'keep',cur:cvu,key:'',file:null,prev:''}:(PRE[cvk]?{mode:'preset',key:cvk,file:null,prev:''}:{mode:'auto',key:'',file:null,prev:''});renderCov('x');show('v-evedit')}
 $('xCancel').onclick=function(){show('v-detail');renderDetail()};
 $('xSave').onclick=async function(){
  var e=openEv,er=$('xErr'),t=$('xTitle').value.trim(),d=$('xDate').value,tm=$('xTime').value,en=$('xEnd').value,cap=+$('xCap').value;er.textContent='';
@@ -800,10 +815,43 @@ $('xSave').onclick=async function(){
  if(!(cap>=1&&cap<=5000)){er.textContent='Kontenjan 1 ile 5000 arasında olmalı.';return}
  if(cap<xMin){er.textContent='Kontenjan katılan kişi sayısından ('+xMin+') az olamaz.';return}
  $('xSave').disabled=true;
- try{var r=await sb.from('events').update({title:t,event_date:d,event_time:tm,end_time:en||null,venue:$('xVenue').value.trim(),capacity:cap,description:$('xDesc').value.trim()}).eq('id',e.id).eq('owner',me.id).select().single();
+ try{var cu=await coverValue('x');var up0={};if(cu!==undefined)up0.cover_url=cu;var r=await sb.from('events').update(Object.assign(up0,{title:t,event_date:d,event_time:tm,end_time:en||null,venue:$('xVenue').value.trim(),capacity:cap,description:$('xDesc').value.trim()})).eq('id',e.id).eq('owner',me.id).select().single();
   if(r.error)throw r.error;openEv=Object.assign({},e,r.data);toast('Etkinlik güncellendi');show('v-detail');renderDetail();loadEvents()}
  catch(x){er.textContent=trErr(x)}finally{$('xSave').disabled=false}};
 document.addEventListener('click',function(ev){if(ev.target.closest('[data-evedit]')&&!$('v-detail').classList.contains('hidden'))openEvEdit()});
+
+/* ---- Etkinlik kapak görselleri ---- */
+var PRE={'cat:Oyun':['🎮','#1e3a8a','#6d28d9'],'cat:Spor':['🏃','#065f46','#0e7490'],'cat:Doğa':['🌲','#14532d','#65a30d'],'cat:Müzik':['🎵','#7c2d12','#be185d'],'cat:Sanat':['🎨','#581c87','#db2777'],'cat:Yemek':['🍴','#9a3412','#d97706'],'cat:Sosyalleşme':['🤝','#7f1d1d','#be123c'],
+ 'PUBG':['🎯','#1f2937','#b45309'],'PUBG Mobile':['📱','#1f2937','#0f766e'],'Valorant':['⚔️','#7f1d1d','#1e293b'],'Okey':['🀄','#14532d','#92400e'],'Tavla':['🎲','#78350f','#0f172a'],
+ 'Halısaha':['⚽','#166534','#15803d'],'Basketbol':['🏀','#9a3412','#7c2d12'],'Voleybol':['🏐','#075985','#0ea5e9'],'Yürüyüş':['🥾','#365314','#4d7c0f'],'Kamp':['⛺','#0f172a','#15803d'],
+ 'Konser':['🎤','#4c1d95','#be185d'],'Canlı müzik':['🎸','#7c2d12','#a21caf'],'Sinema':['🎬','#111827','#7c3aed'],'Sergi':['🖼️','#0c4a6e','#a21caf'],
+ 'Akşam yemeği':['🍽️','#7f1d1d','#b45309'],'Kahvaltı':['🥐','#b45309','#d97706'],'Kahve ve sohbet':['☕','#78350f','#a16207'],'Yeniyim buluşması':['👋','#0e7490','#7c3aed']};
+var CV={c:{mode:'auto',key:'',file:null,prev:''},x:{mode:'auto',key:'',file:null,prev:''}};
+function preKey(e){var c=e.cover_url||'';if(c.indexOf('preset:')===0&&PRE[c.slice(7)])return c.slice(7);return PRE[e.sub]?e.sub:'cat:'+e.category}
+function visual(e){var u=su(e.cover_url);if(u)return {img:u};var p=PRE[preKey(e)]||PRE['cat:Sosyalleşme'];return {emoji:p[0],bg:'linear-gradient(135deg,'+p[1]+','+p[2]+')'}}
+function tiHTML(e){var v=visual(e);return '<div class="ti" aria-hidden="true"'+(v.bg&&!e.is_big?' style="background:'+v.bg+'"':'')+'>'+(v.img?'<img alt="" src="'+esc(v.img)+'">':v.emoji)+'</div>'}
+function eviHTML(e){var v=visual(e);return '<div class="evi" aria-hidden="true"'+(v.img?' style="background:url(\''+esc(v.img)+'\') center/cover"':(v.bg&&!e.is_big?' style="background:'+v.bg+'"':''))+'>'+(e.is_big?'<span class="bigbadge">★ BÜYÜK ETKİNLİK</span>':'')+(v.img?'':v.emoji)+'</div>'}
+function preLabel(k){return k.indexOf('cat:')===0?k.slice(4)+' (genel)':k}
+function renderCov(w){
+ var st=CV[w],cat=w==='c'?cCat:(openEv&&openEv.category),sub=w==='c'?$('cSub').value:(openEv&&openEv.sub),box=$(w==='c'?'cCovBox':'xCovBox');if(!cat)return;
+ var auto=PRE[sub]?sub:'cat:'+cat,keys=['cat:'+cat].concat(SUB[cat]||[]).filter(function(k){return k!==auto});
+ var tile=function(k,lab,sel,att){var p=PRE[k];return '<button type="button" class="cvp" '+att+' aria-pressed="'+sel+'" style="background:linear-gradient(135deg,'+p[1]+','+p[2]+')"><span>'+p[0]+'</span><small>'+esc(lab)+'</small></button>'};
+ var h='<span class="l">Kapak görseli</span><div class="cvrow">'+tile(auto,'Otomatik',st.mode==='auto','data-cvw="'+w+'" data-cvk=""')
+  +keys.map(function(k){return tile(k,preLabel(k),st.mode==='preset'&&st.key===k,'data-cvw="'+w+'" data-cvk="'+esc(k)+'"')}).join('')
+  +(st.mode==='keep'?'<button type="button" class="cvp up" data-cvw="'+w+'" data-cvkeep="1" aria-pressed="true"><img alt="" src="'+esc(st.cur)+'"><small>Mevcut</small></button>':'')
+  +'<button type="button" class="cvp up" data-cvw="'+w+'" data-cvup="1" aria-pressed="'+(st.mode==='file')+'">'+(st.mode==='file'&&st.prev?'<img alt="" src="'+esc(st.prev)+'"><small>Seçtiğin resim</small>':'<span>📷</span><small>Galeriden seç</small>')+'</button></div>';
+ box.innerHTML=h}
+document.addEventListener('click',function(ev){
+ var g=ev.target.closest('[data-cvw]');if(!g)return;var w=g.getAttribute('data-cvw'),st=CV[w];
+ if(g.hasAttribute('data-cvup')){$(w==='c'?'cCovFile':'xCovFile').click();return}
+ if(g.hasAttribute('data-cvkeep')){st.mode='keep'}
+ else{var k=g.getAttribute('data-cvk');if(k){st.mode='preset';st.key=k}else{st.mode='auto';st.key=''}}
+ renderCov(w)});
+['c','x'].forEach(function(w){$(w==='c'?'cCovFile':'xCovFile').addEventListener('change',function(){var f=this.files&&this.files[0];this.value='';if(!f)return;if(!/^image\//.test(f.type)){toast('Lütfen bir resim seç');return}CV[w].file=f;CV[w].mode='file';CV[w].prev=URL.createObjectURL(f);renderCov(w)})});
+$('cSub').addEventListener('change',function(){renderCov('c')});
+async function coverValue(w){var st=CV[w];
+ if(st.mode==='file'&&st.file){var b=await img2blob(st.file,800,450),path=me.id+'/ev-'+Date.now()+'.jpg',up=await sb.storage.from('event-covers').upload(path,b,{contentType:'image/jpeg'});if(up.error)throw new Error('Resim yüklenemedi');return sb.storage.from('event-covers').getPublicUrl(path).data.publicUrl}
+ if(st.mode==='preset')return 'preset:'+st.key;if(st.mode==='keep')return undefined;return null}
 
 /* ---- Başlangıç ---- */
 (async function boot(){
