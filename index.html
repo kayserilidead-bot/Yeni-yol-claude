@@ -390,7 +390,7 @@ function render(){
  $('histSw').setAttribute('aria-checked',prof.events_public?'true':'false');$('bAdm').classList.toggle('hidden',!prof.is_admin)}
 
 /* ---- Profil ---- */
-$('logout').onclick=async function(){await sb.auth.signOut();me=null;prof=null;setMode('login');show('v-auth')};
+$('logout').onclick=async function(){teardownRealtime();await sb.auth.signOut();me=null;prof=null;setMode('login');show('v-auth')};
 $('pfEdit').onclick=function(){$('eFirst').value=prof.first_name||'';$('eLast').value=prof.last_name||'';$('eAge').value=prof.age||'';$('eBio').value=prof.bio||'';eInts=(prof.interests||[]).slice();chips($('eInts'),eInts,'data-e');$('eErr').textContent='';show('v-edit')};
 $('eInts').addEventListener('click',function(e){var c=e.target.getAttribute('data-e');if(c){toggle(eInts,c);chips($('eInts'),eInts,'data-e')}});
 $('eCancel').onclick=function(){show('v-me')};
@@ -464,7 +464,7 @@ async function loadEvents(){
  MINE=(m.data||[]).filter(function(x){return x.events});
  if(S.city){var r=await sb.from('events').select('*,event_members(count)').eq('city',S.city).gte('event_date',addDay(TD,-1)).order('event_date').order('event_time');if(r.error)toast(trErr(r.error));EV=(r.data||[]).filter(function(e){return !ended(e)})}else EV=[];
  renderHome();renderAgenda()}
-async function afterLogin(){refreshBadge();var c='';try{c=localStorage.getItem('yeniyol_city')||''}catch(e){}S.city=c;S.dist='';await loadEvents();show('v-home');startLoc()}
+async function afterLogin(){refreshBadge();setupRealtime();var c='';try{c=localStorage.getItem('yeniyol_city')||''}catch(e){}S.city=c;S.dist='';await loadEvents();show('v-home');startLoc()}
 
 /* konum */
 function nearest(la,lo){var b='',m=1e9;Object.keys(CC).forEach(function(k){var dy=la-CC[k][0],dx=(lo-CC[k][1])*Math.cos(la*Math.PI/180),d=dx*dx+dy*dy;if(d<m){m=d;b=k}});return b}
@@ -606,7 +606,7 @@ async function openMsgs(){
   +(fr.length?'<h2>Arkadaşlarına yaz</h2><ul class="mem">'+fr.map(function(i){var p=pm[i];return p?'<li><button type="button" class="mrow" data-chat="'+i+'">'+avh(p)+'<span><b>'+esc(nm(p)||p.username)+'</b></span></button></li>':''}).join('')+'</ul>':'');refreshBadge()}
 async function openChat(id){
  chU=id;var pm=await profs([id]),p=pm[id]||{username:'?'};$('chName').textContent=nm(p)||p.username;$('chLog').innerHTML='';show('v-chat');await loadChat(true);
- clearInterval(pollT);pollT=setInterval(function(){if($('v-chat').classList.contains('hidden')){clearInterval(pollT)}else loadChat(false)},4000)}
+ clearInterval(pollT);pollT=setInterval(function(){if($('v-chat').classList.contains('hidden')){clearInterval(pollT)}else if(!rtOk)loadChat(false)},4000)}
 async function loadChat(scroll){
  var a=await Promise.all([sb.from('messages').select('*').eq('sender',me.id).eq('recipient',chU),sb.from('messages').select('*').eq('sender',chU).eq('recipient',me.id)]);
  var l=(a[0].data||[]).concat(a[1].data||[]).sort(byT),was=$('chLog').children.length;
@@ -651,7 +651,7 @@ document.addEventListener('click',async function(ev){
 var gId='',gMine={},gPend={},gPoll=null,gType='open',invTab='fr';
 function gAv(g){return '<span class="av" aria-hidden="true">'+esc(g.name.charAt(0).toUpperCase())+'</span>'}
 function uniq(a){return a.filter(function(x,i){return a.indexOf(x)===i})}
-async function openGroups(){show('v-groups');$('grQ').value='';await renderGroups()}
+async function openGroups(){watchGroup('');show('v-groups');$('grQ').value='';await renderGroups()}
 async function renderGroups(){
  var q=$('grQ').value.trim().toLowerCase();
  var a=await Promise.all([sb.from('groups').select('*').order('created_at',{ascending:false}).limit(50),sb.from('group_members').select('group_id,role').eq('user_id',me.id),sb.from('group_requests').select('group_id').eq('user_id',me.id)]);
@@ -690,7 +690,7 @@ async function renderGroup(){
   if(fl.length)h+='<h2>Arkadaşını davet et</h2><div class="row"><select class="f" id="giSel" aria-label="Arkadaş">'+fl.map(function(i){return pm[i]?'<option value="'+i+'">'+esc(nm(pm[i])||pm[i].username)+'</option>':''}).join('')+'</select><button class="btn p" type="button" data-ginv="1">Davet et</button></div>';
   if(!own)h+='<button class="btn" type="button" data-gleave="1" style="width:100%;margin-top:24px">Gruptan ayrıl</button>'}
  $('gPeople').innerHTML=h;
- if(isMem){await loadGMsgs(true);clearInterval(gPoll);gPoll=setInterval(function(){if($('v-group').classList.contains('hidden'))clearInterval(gPoll);else loadGMsgs(false)},4000)}}
+ if(isMem){watchGroup(id);await loadGMsgs(true);clearInterval(gPoll);gPoll=setInterval(function(){if($('v-group').classList.contains('hidden'))clearInterval(gPoll);else if(!gOk)loadGMsgs(false)},4000)}}
 async function loadGMsgs(scroll){
  var r=await sb.from('group_messages').select('*').eq('group_id',gId).order('created_at').limit(200),l=r.data||[],pm=await profs(uniq(l.map(function(m){return m.sender}))),was=$('gLog').children.length;
  $('gLog').innerHTML=l.length?l.map(function(m){var me_=m.sender===me.id,p=pm[m.sender]||{};return '<div class="bub'+(me_?' me':'')+'">'+(me_?'':'<b style="display:block;font-size:12px">'+esc(p.username||'')+'</b>')+esc(m.body)+'</div>'}).join(''):'<p class="meta">İlk mesajı sen yaz.</p>';
@@ -853,11 +853,34 @@ async function coverValue(w){var st=CV[w];
  if(st.mode==='file'&&st.file){var b=await img2blob(st.file,800,450),path=me.id+'/ev-'+Date.now()+'.jpg',up=await sb.storage.from('event-covers').upload(path,b,{contentType:'image/jpeg'});if(up.error)throw new Error('Resim yüklenemedi');return sb.storage.from('event-covers').getPublicUrl(path).data.publicUrl}
  if(st.mode==='preset')return 'preset:'+st.key;if(st.mode==='keep')return undefined;return null}
 
+/* ---- Anlık güncellemeler (Supabase Realtime) ---- */
+var rtCh=null,rtOk=false,gCh=null,gOk=false,gWatch='';
+function inv(){refreshBadge();if(!$('v-inv').classList.contains('hidden'))renderInv()}
+function setupRealtime(){
+ teardownRealtime();var uid=me.id;
+ rtCh=sb.channel('rt-user-'+uid)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+uid},function(p){
+   var m=p.new||{};
+   if(!$('v-chat').classList.contains('hidden')&&chU===m.sender)loadChat(true);
+   else{refreshBadge();if(!$('v-msgs').classList.contains('hidden'))openMsgs();toast('Yeni mesaj')}})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+uid},function(p){
+   var n=p.new||{};if(!$('v-nt').classList.contains('hidden'))openNt();else{refreshBadge();if(n.body)toast(n.body)}})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'friend_requests',filter:'to_user=eq.'+uid},inv)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'event_invites',filter:'to_user=eq.'+uid},inv)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'group_invites',filter:'to_user=eq.'+uid},inv)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'group_requests'},inv)
+  .subscribe(function(st){rtOk=st==='SUBSCRIBED'})}
+function watchGroup(gid){
+ if(gWatch===gid)return;
+ if(gCh){sb.removeChannel(gCh);gCh=null}gOk=false;gWatch=gid;if(!gid)return;
+ gCh=sb.channel('rt-group-'+gid).on('postgres_changes',{event:'INSERT',schema:'public',table:'group_messages',filter:'group_id=eq.'+gid},function(){if(!$('v-group').classList.contains('hidden')&&gId===gid)loadGMsgs(false)}).subscribe(function(st){gOk=st==='SUBSCRIBED'})}
+function teardownRealtime(){if(rtCh){sb.removeChannel(rtCh);rtCh=null}rtOk=false;watchGroup('')}
+
 /* ---- Başlangıç ---- */
 (async function boot(){
  var th='';try{th=localStorage.getItem('yeniyol_theme')||''}catch(e){}setTheme(th==='1');
  var recov=/type=recovery/.test(location.hash);setMode('login');
- sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY')show('v-recov');else if(ev==='SIGNED_OUT'&&lastV!=='v-auth'&&lastV!=='v-priv'){me=null;show('v-auth')}});
+ sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY')show('v-recov');else if(ev==='SIGNED_OUT'&&lastV!=='v-auth'&&lastV!=='v-priv'){teardownRealtime();me=null;show('v-auth')}});
  var s=await sb.auth.getSession();
  if(recov){show('v-recov');return}
  if(s.data&&s.data.session)await enter(s.data.session.user);else show('v-auth');
