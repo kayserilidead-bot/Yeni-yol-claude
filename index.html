@@ -147,6 +147,8 @@ button.mrow{cursor:pointer}
 .cvp.up[aria-pressed=true]{border:2px solid #fff}
 .cvp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cvp img+small{position:relative;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:8px}
+.tick{display:block;text-align:right;font-size:11px;opacity:.7;margin-top:2px;letter-spacing:-2px}
+.tick.rd{opacity:1;color:#9fe3ff}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -246,7 +248,7 @@ button.mrow{cursor:pointer}
  <div class="err" id="xErr" role="alert"></div>
  <div class="btns" style="margin-top:12px"><button class="btn" id="xCancel" type="button">Vazgeç</button><button class="btn p" id="xSave" type="button">Kaydet</button></div>
 </section>
-<section id="v-admin" class="hidden"><button class="btn" data-go="v-me" type="button" style="padding:0 18px">Geri</button><h1 style="margin-top:12px">Yönetici paneli</h1><p class="meta" id="admStats" style="margin:-8px 0 12px"></p><div class="seg" id="admTabs" style="grid-template-columns:repeat(3,1fr)"></div><div id="admBox"></div></section>
+<section id="v-admin" class="hidden"><button class="btn" data-go="v-me" type="button" style="padding:0 18px">Geri</button><h1 style="margin-top:12px">Yönetici paneli</h1><p class="meta" id="admStats" style="margin:-8px 0 12px"></p><div class="seg" id="admTabs" style="grid-template-columns:repeat(4,1fr)"></div><div id="admBox"></div></section>
 <section id="v-ads" class="hidden">
  <div class="top"><h1>İlanlar</h1><button class="btn p" id="adNew" type="button">İlan ver</button></div>
  <p class="meta" id="adCity" style="margin:-8px 0 12px"></p>
@@ -258,6 +260,7 @@ button.mrow{cursor:pointer}
  <div class="fld"><label class="l" for="adTitle">Başlık</label><input class="f" id="adTitle" maxlength="80" autocomplete="off" placeholder="Örn. 2+1 eve ev arkadaşı aranıyor"></div>
  <div class="row fld"><div><label class="l" for="adNewCity">İl</label><select class="f" id="adNewCity"></select></div><div><label class="l" for="adDist">İlçe</label><select class="f" id="adDist"></select></div></div>
  <div class="fld"><label class="l" for="adDesc">Açıklama</label><textarea class="f" id="adDesc" maxlength="300" placeholder="Detayları, tarihi, fiyatı yaz"></textarea></div>
+ <p class="meta">İlanın 30 gün yayında kalır. Süresi dolmadan yenileyebilirsin.</p>
  <div class="err" id="adErr" role="alert"></div>
  <div class="btns" style="margin-top:12px"><button class="btn" id="adCancel" type="button">Vazgeç</button><button class="btn p" id="adGo" type="button">Yayınla</button></div>
 </section>
@@ -268,9 +271,9 @@ button.mrow{cursor:pointer}
  <div class="fld"><span class="l">Katılım şeklini seç</span><div class="seg" id="grType" style="margin-bottom:8px"><button type="button" data-gt="open" aria-pressed="true">Herkese açık</button><button type="button" data-gt="approval" aria-pressed="false">Onaya göre</button></div><p class="meta">Herkese açık grupta isteyen doğrudan katılır. Onaya göre grupta istekleri kurucu veya yetkililer onaylar.</p></div>
  <div class="err" id="grErr" role="alert"></div>
  <div class="btns" style="margin-top:12px"><button class="btn" id="grCancel" type="button">Vazgeç</button><button class="btn p" id="grGo" type="button">Oluştur</button></div></section>
-<section id="v-group" class="hidden"><button class="btn" data-go="v-groups" type="button" style="padding:0 18px">Geri</button><div id="gHead"></div><div id="gJoin"></div><div id="gBox" class="hidden"><div class="chlog" id="gLog"></div><div class="chin"><input class="f" id="gTxt" maxlength="500" placeholder="Gruba mesaj yaz" autocomplete="off"><button class="btn p" id="gSend" type="button">Gönder</button></div></div><div id="gPeople"></div></section>
+<section id="v-group" class="hidden"><button class="btn" data-go="v-groups" type="button" style="padding:0 18px">Geri</button><div id="gHead"></div><div id="gJoin"></div><div id="gBox" class="hidden"><p class="meta" id="gTyp" style="min-height:18px;margin:0 0 6px"></p><div class="chlog" id="gLog"></div><div class="chin"><input class="f" id="gTxt" maxlength="500" placeholder="Gruba mesaj yaz" autocomplete="off"><button class="btn p" id="gSend" type="button">Gönder</button></div></div><div id="gPeople"></div></section>
 <section id="v-msgs" class="hidden"><button class="btn" data-go="v-me" type="button" style="padding:0 18px">Geri</button><h1 style="margin-top:12px">Mesajlar</h1><div id="msList"></div></section>
-<section id="v-chat" class="hidden"><button class="btn" data-go="v-msgs" type="button" style="padding:0 18px">Geri</button><h2 id="chName" style="margin:12px 0"></h2><div class="chlog" id="chLog"></div><div class="chin"><input class="f" id="chTxt" maxlength="500" placeholder="Mesaj yaz" autocomplete="off"><button class="btn p" id="chSend" type="button">Gönder</button></div></section>
+<section id="v-chat" class="hidden"><button class="btn" data-go="v-msgs" type="button" style="padding:0 18px">Geri</button><h2 id="chName" style="margin:12px 0 4px"></h2><p class="meta" id="chTyp" style="min-height:18px;margin:0 0 8px"></p><div class="chlog" id="chLog"></div><div class="chin"><input class="f" id="chTxt" maxlength="500" placeholder="Mesaj yaz" autocomplete="off"><button class="btn p" id="chSend" type="button">Gönder</button></div></section>
 <section id="v-nt" class="hidden"><button class="btn" data-go="v-me" type="button" style="padding:0 18px">Geri</button><h1 style="margin-top:12px">Bildirimler</h1><div id="ntList"></div></section>
 
 <section id="v-edit" class="hidden">
@@ -306,7 +309,7 @@ var CATS=['Sosyalleşme','Spor','Sanat','Müzik','Yemek','Doğa','Oyun'];
 var VIEWS=['v-auth','v-priv','v-recov','v-home','v-create','v-detail','v-me','v-edit','v-user','v-friends','v-inv','v-msgs','v-chat','v-nt','v-groups','v-grnew','v-group','v-ads','v-adnew','v-admin','v-evedit'],NAVV={'v-home':'home','v-detail':'home','v-create':'create','v-me':'me','v-edit':'me','v-user':'me','v-friends':'me','v-inv':'me','v-msgs':'me','v-chat':'me','v-nt':'me','v-groups':'groups','v-grnew':'groups','v-group':'groups','v-ads':'ads','v-adnew':'ads','v-admin':'me','v-evedit':'home'};
 var me=null,prof=null,mode='login',rInts=[],eInts=[],lastV='v-auth';
 
-function show(id){lastV=id;VIEWS.forEach(function(v){$(v).classList.toggle('hidden',v!==id)});var app=!!NAVV[id];$('hdr').classList.toggle('hidden',!app);$('nav').classList.toggle('hidden',!app);
+function show(id){if(id!=='v-chat')stopTyping();if(id!=='v-group')stopGTyping();lastV=id;VIEWS.forEach(function(v){$(v).classList.toggle('hidden',v!==id)});var app=!!NAVV[id];$('hdr').classList.toggle('hidden',!app);$('nav').classList.toggle('hidden',!app);
  [].forEach.call(document.querySelectorAll('[data-t]'),function(b){b.setAttribute('aria-current',b.getAttribute('data-t')===NAVV[id])});window.scrollTo(0,0)}
 function chips(el,sel,attr){el.innerHTML=CATS.map(function(c){return '<button type="button" class="chip" '+attr+'="'+c+'" aria-pressed="'+(sel.indexOf(c)>-1)+'">'+c+'</button>'}).join('')}
 function toggle(arr,c){var i=arr.indexOf(c);if(i>-1)arr.splice(i,1);else arr.push(c)}
@@ -605,12 +608,12 @@ async function openMsgs(){
  $('msList').innerHTML=(conv.length?'<ul class="mem">'+conv.map(function(c){var p=pm[c.o]||{id:c.o,username:'?'};return '<li><button type="button" class="mrow" data-chat="'+c.o+'">'+avh(p)+'<span><b>'+esc(nm(p)||p.username)+'</b><small>'+esc((c.m.sender===me.id?'Sen: ':'')+c.m.body)+'</small></span>'+(unread[c.o]?'<i>'+unread[c.o]+' yeni</i>':'')+'</button></li>'}).join('')+'</ul>':'<p class="empty">Henüz mesajın yok.</p>')
   +(fr.length?'<h2>Arkadaşlarına yaz</h2><ul class="mem">'+fr.map(function(i){var p=pm[i];return p?'<li><button type="button" class="mrow" data-chat="'+i+'">'+avh(p)+'<span><b>'+esc(nm(p)||p.username)+'</b></span></button></li>':''}).join('')+'</ul>':'');refreshBadge()}
 async function openChat(id){
- chU=id;var pm=await profs([id]),p=pm[id]||{username:'?'};$('chName').textContent=nm(p)||p.username;$('chLog').innerHTML='';show('v-chat');await loadChat(true);
+ chU=id;var pm=await profs([id]),p=pm[id]||{username:'?'};$('chName').textContent=nm(p)||p.username;$('chLog').innerHTML='';show('v-chat');startTyping();await loadChat(true);
  clearInterval(pollT);pollT=setInterval(function(){if($('v-chat').classList.contains('hidden')){clearInterval(pollT)}else if(!rtOk)loadChat(false)},4000)}
 async function loadChat(scroll){
  var a=await Promise.all([sb.from('messages').select('*').eq('sender',me.id).eq('recipient',chU),sb.from('messages').select('*').eq('sender',chU).eq('recipient',me.id)]);
  var l=(a[0].data||[]).concat(a[1].data||[]).sort(byT),was=$('chLog').children.length;
- $('chLog').innerHTML=l.length?l.map(function(m){return '<div class="bub'+(m.sender===me.id?' me':'')+'">'+esc(m.body)+'</div>'}).join(''):'<p class="meta">İlk mesajı sen yaz.</p>';
+ $('chLog').innerHTML=l.length?l.map(function(m){return '<div class="bub'+(m.sender===me.id?' me':'')+'">'+esc(m.body)+(m.sender===me.id?'<span class="tick'+(m.read_at?' rd':'')+'">'+(m.read_at?'✓✓':'✓')+'</span>':'')+'</div>'}).join(''):'<p class="meta">İlk mesajı sen yaz.</p>';
  if(scroll||l.length!==was)$('chLog').scrollTop=1e6;
  if((a[1].data||[]).some(function(m){return !m.read_at})){await sb.from('messages').update({read_at:new Date().toISOString()}).eq('recipient',me.id).eq('sender',chU).is('read_at',null);refreshBadge()}}
 async function sendMsg(){
@@ -690,7 +693,7 @@ async function renderGroup(){
   if(fl.length)h+='<h2>Arkadaşını davet et</h2><div class="row"><select class="f" id="giSel" aria-label="Arkadaş">'+fl.map(function(i){return pm[i]?'<option value="'+i+'">'+esc(nm(pm[i])||pm[i].username)+'</option>':''}).join('')+'</select><button class="btn p" type="button" data-ginv="1">Davet et</button></div>';
   if(!own)h+='<button class="btn" type="button" data-gleave="1" style="width:100%;margin-top:24px">Gruptan ayrıl</button>'}
  $('gPeople').innerHTML=h;
- if(isMem){watchGroup(id);await loadGMsgs(true);clearInterval(gPoll);gPoll=setInterval(function(){if($('v-group').classList.contains('hidden'))clearInterval(gPoll);else if(!gOk)loadGMsgs(false)},4000)}}
+ if(isMem){watchGroup(id);startGTyping(id);await loadGMsgs(true);clearInterval(gPoll);gPoll=setInterval(function(){if($('v-group').classList.contains('hidden'))clearInterval(gPoll);else if(!gOk)loadGMsgs(false)},4000)}}
 async function loadGMsgs(scroll){
  var r=await sb.from('group_messages').select('*').eq('group_id',gId).order('created_at').limit(200),l=r.data||[],pm=await profs(uniq(l.map(function(m){return m.sender}))),was=$('gLog').children.length;
  $('gLog').innerHTML=l.length?l.map(function(m){var me_=m.sender===me.id,p=pm[m.sender]||{};return '<div class="bub'+(me_?' me':'')+'">'+(me_?'':'<b style="display:block;font-size:12px">'+esc(p.username||'')+'</b>')+esc(m.body)+'</div>'}).join(''):'<p class="meta">İlk mesajı sen yaz.</p>';
@@ -736,6 +739,7 @@ document.addEventListener('click',async function(ev){
 /* ---- İlanlar ---- */
 var ATYPES=['Ev arkadaşı','Ortak yolculuk','Eşya','Diğer'],adT='',adCx='';
 async function openAds(){show('v-ads');await renderAds()}
+var adRp='';
 async function renderAds(){
  $('adTypes').innerHTML=['Tümü'].concat(ATYPES).map(function(c){var k=c==='Tümü'?'':c;return '<button type="button" class="chip" data-at="'+k+'" aria-pressed="'+(k===adT)+'">'+c+'</button>'}).join('');
  if(!S.city){$('adCity').textContent='';$('adList').innerHTML='<p class="empty">İlanları görmek için Keşfet ekranında şehrini seç ya da konumunu kullan.</p>';return}
@@ -743,9 +747,10 @@ async function renderAds(){
  var r=await sb.from('ads').select('*').eq('city',S.city).order('created_at',{ascending:false}).limit(50);
  if(r.error){$('adList').innerHTML='<p class="empty">İlanlar yüklenemedi.</p>';return}
  var a=(r.data||[]).filter(function(x){return !adT||x.type===adT}),pm=await profs(uniq(a.map(function(x){return x.owner})));
- $('adList').innerHTML=a.length?a.map(function(x){var p=pm[x.owner]||{id:x.owner,username:'?'},mine=x.owner===me.id;
-  return '<article class="ad"><span class="tag">'+esc(x.type)+'</span><h3>'+esc(x.title)+'</h3><p class="m">'+esc((x.district?x.district+', ':'')+x.city)+' · '+esc(new Date(x.created_at).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}))+'</p><p style="margin:8px 0">'+esc(x.description)+'</p><div class="tf"><button type="button" class="ulink" data-user="'+x.owner+'">'+esc(mine?'Senin ilanın':(nm(p)||p.username))+'</button>'
-   +(mine?(adCx===x.id?'<span><button type="button" class="more" data-adno="1">Vazgeç</button> <button type="button" class="more" data-addel="'+x.id+'">Evet, sil</button></span>':'<button type="button" class="more" data-adask="'+x.id+'">Sil</button>'):'<button type="button" class="more" data-msg="'+x.owner+'">Mesaj gönder</button>')+'</div></article>'}).join(''):'<p class="empty">'+esc(S.city)+' için '+(adT?esc(adT.toLowerCase())+' ':'')+'ilanı yok. İlk ilanı sen ver.</p>'}
+ $('adList').innerHTML=a.length?a.map(function(x){var p=pm[x.owner]||{id:x.owner,username:'?'},mine=x.owner===me.id,dl=x.expires_at?Math.ceil((new Date(x.expires_at)-Date.now())/864e5):99,exp=dl<=0;
+  var right=mine?((exp||dl<=5?'<button type="button" class="more" data-adren="'+x.id+'">Yenile</button> ':'')+(adCx===x.id?'<button type="button" class="more" data-adno="1">Vazgeç</button> <button type="button" class="more" data-addel="'+x.id+'">Evet, sil</button>':'<button type="button" class="more" data-adask="'+x.id+'">Sil</button>')):'<button type="button" class="more" data-msg="'+x.owner+'">Mesaj gönder</button> <button type="button" class="more" data-adrp="'+x.id+'">Şikâyet</button>';
+  return '<article class="ad"><span class="tag">'+esc(x.type)+'</span>'+(exp?' <span class="tag" style="background:#5a2530;color:#ffb3c1">Süresi doldu</span>':(mine&&dl<=5?' <span class="tag">'+dl+' gün kaldı</span>':''))+'<h3>'+esc(x.title)+'</h3><p class="m">'+esc((x.district?x.district+', ':'')+x.city)+' · '+esc(new Date(x.created_at).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}))+'</p><p style="margin:8px 0">'+esc(x.description)+'</p><div class="tf"><button type="button" class="ulink" data-user="'+x.owner+'">'+esc(mine?'Senin ilanın':(nm(p)||p.username))+'</button><span>'+right+'</span></div>'
+   +(adRp===x.id?'<div class="note" style="margin-top:12px"><b>İlanı şikâyet et</b><select class="f" id="arSel" style="margin:8px 0 12px"><option>Spam veya reklam</option><option>Yanıltıcı ilan</option><option>Uygunsuz içerik</option><option>Dolandırıcılık şüphesi</option><option>Diğer</option></select><label class="l" for="arDesc">Açıklama (en az 10 karakter)</label><textarea class="f" id="arDesc" maxlength="500"></textarea><div class="err" id="arErr" role="alert"></div><div class="btns" style="margin-top:8px"><button class="btn" type="button" data-arno="1">Vazgeç</button><button class="btn p" type="button" data-arsend="'+x.id+'">Gönder</button></div></div>':'')+'</article>'}).join(''):'<p class="empty">'+esc(S.city)+' için '+(adT?esc(adT.toLowerCase())+' ':'')+'ilanı yok. İlk ilanı sen ver.</p>'}
 $('adTypes').addEventListener('click',function(e){var b=e.target.closest('[data-at]');if(b){adT=b.getAttribute('data-at');adCx='';renderAds()}});
 function fillAdDist(){var c=$('adNewCity').value;$('adDist').innerHTML=opts(TR[c]||[],c?'İlçe seç':'Önce il seç');$('adDist').disabled=!c}
 $('adNewCity').addEventListener('change',fillAdDist);
@@ -778,10 +783,13 @@ async function renderAdmin(){
  else if(admT==='ev'){
   var e=await sb.from('events').select('id,title,city,event_date,event_time,end_time,is_big').order('event_date',{ascending:false}).limit(100),ev=(e.data||[]).filter(function(x){return !ended(x)});
   h=ev.length?'<ul class="mem">'+ev.map(function(x){return '<li class="note" style="margin:0"><b>'+esc(x.title)+(x.is_big?' · Büyük etkinlik':'')+'</b>'+esc(x.city+' · '+fmtDate(x.event_date)+' · '+tr(x))+'<div class="btns" style="grid-template-columns:1fr 1fr;margin-top:8px"><button class="btn'+(x.is_big?'':' p')+'" type="button" data-adbig="'+x.id+'" data-on="'+(x.is_big?'0':'1')+'">'+(x.is_big?'Büyüğü kaldır':'Büyük yap')+'</button>'+(admCx===x.id?'<button class="btn p" type="button" data-adevdel="'+x.id+'">Evet, sil</button>':'<button class="btn" type="button" data-adevask="'+x.id+'">Sil</button>')+'</div></li>'}).join('')+'</ul>':'<p class="empty">Yaklaşan etkinlik yok.</p>'}
+ else if(admT==='ar'){
+  var q=await sb.rpc('admin_ad_reports'),a2=q.data||[];
+  h=a2.length?'<ul class="mem">'+a2.map(function(x){return '<li class="note" style="margin:0"><b>'+esc(x.ad_title)+' · '+esc(x.ad_owner)+'</b>'+esc(x.reason)+'<span style="display:block;margin:6px 0;color:var(--text)">'+esc(x.details)+'</span><small style="display:block;margin:4px 0 8px">'+esc(x.reporter)+' şikâyet etti</small><div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn" type="button" data-arclose="'+x.id+'">Kapat</button><button class="btn p" type="button" data-ardel="'+x.ad_id+'">İlanı sil</button></div></li>'}).join('')+'</ul>':'<p class="empty">Bekleyen ilan şikâyeti yok.</p>'}
  else{
   var d=await sb.from('ads').select('id,type,title,city,created_at').order('created_at',{ascending:false}).limit(100),ds=d.data||[];
   h=ds.length?'<ul class="mem">'+ds.map(function(x){return '<li class="note" style="margin:0"><b>'+esc(x.title)+'</b>'+esc(x.type+' · '+x.city)+'<div style="margin-top:8px">'+(admCx===x.id?'<button class="btn p" type="button" data-addelad="'+x.id+'">Evet, sil</button>':'<button class="btn" type="button" data-adaskad="'+x.id+'">Sil</button>')+'</div></li>'}).join('')+'</ul>':'<p class="empty">İlan yok.</p>'}
- $('admTabs').innerHTML=[['rp','Şikâyetler'],['ev','Etkinlikler'],['ad','İlanlar']].map(function(t){return '<button type="button" data-admt="'+t[0]+'" aria-pressed="'+(t[0]===admT)+'">'+t[1]+'</button>'}).join('');
+ $('admTabs').innerHTML=[['rp','Şikâyet'],['ev','Etkinlik'],['ad','İlan'],['ar','İlan şik.']].map(function(t){return '<button type="button" data-admt="'+t[0]+'" aria-pressed="'+(t[0]===admT)+'">'+t[1]+'</button>'}).join('');
  $('admBox').innerHTML=h}
 $('bAdm').onclick=openAdmin;
 document.addEventListener('click',async function(ev){
@@ -863,6 +871,7 @@ function setupRealtime(){
    var m=p.new||{};
    if(!$('v-chat').classList.contains('hidden')&&chU===m.sender)loadChat(true);
    else{refreshBadge();if(!$('v-msgs').classList.contains('hidden'))openMsgs();toast('Yeni mesaj')}})
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'sender=eq.'+uid},function(p){var m=p.new||{};if(!$('v-chat').classList.contains('hidden')&&chU===m.recipient)loadChat(false)})
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+uid},function(p){
    var n=p.new||{};if(!$('v-nt').classList.contains('hidden'))openNt();else{refreshBadge();if(n.body)toast(n.body)}})
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'friend_requests',filter:'to_user=eq.'+uid},inv)
@@ -874,7 +883,26 @@ function watchGroup(gid){
  if(gWatch===gid)return;
  if(gCh){sb.removeChannel(gCh);gCh=null}gOk=false;gWatch=gid;if(!gid)return;
  gCh=sb.channel('rt-group-'+gid).on('postgres_changes',{event:'INSERT',schema:'public',table:'group_messages',filter:'group_id=eq.'+gid},function(){if(!$('v-group').classList.contains('hidden')&&gId===gid)loadGMsgs(false)}).subscribe(function(st){gOk=st==='SUBSCRIBED'})}
-function teardownRealtime(){if(rtCh){sb.removeChannel(rtCh);rtCh=null}rtOk=false;watchGroup('')}
+function teardownRealtime(){if(rtCh){sb.removeChannel(rtCh);rtCh=null}rtOk=false;watchGroup('');stopTyping();stopGTyping()}
+
+/* ---- Yazıyor göstergesi, ilan yenileme ve şikâyet ---- */
+var typCh=null,typSend=0,typTimer=null,gTypCh=null,gTypId='',gTypSend=0,gTypTimer=null;
+function startTyping(){stopTyping();if(!chU)return;typCh=sb.channel('typ-'+[me.id,chU].sort().join('_'),{config:{broadcast:{self:false}}}).on('broadcast',{event:'typing'},function(){$('chTyp').textContent='yazıyor…';clearTimeout(typTimer);typTimer=setTimeout(function(){$('chTyp').textContent=''},3000)}).subscribe()}
+function stopTyping(){if(typCh){sb.removeChannel(typCh);typCh=null}clearTimeout(typTimer);var e=$('chTyp');if(e)e.textContent=''}
+function startGTyping(gid){if(gTypId===gid&&gTypCh)return;stopGTyping();gTypId=gid;gTypCh=sb.channel('typg-'+gid,{config:{broadcast:{self:false}}}).on('broadcast',{event:'typing'},function(p){var n=(p.payload&&p.payload.u)||'Biri';$('gTyp').textContent=n+' yazıyor…';clearTimeout(gTypTimer);gTypTimer=setTimeout(function(){$('gTyp').textContent=''},3000)}).subscribe()}
+function stopGTyping(){if(gTypCh){sb.removeChannel(gTypCh);gTypCh=null}gTypId='';clearTimeout(gTypTimer);var e=$('gTyp');if(e)e.textContent=''}
+$('chTxt').addEventListener('input',function(){if(typCh&&Date.now()-typSend>2000){typSend=Date.now();typCh.send({type:'broadcast',event:'typing',payload:{u:prof.username}})}});
+$('gTxt').addEventListener('input',function(){if(gTypCh&&Date.now()-gTypSend>2000){gTypSend=Date.now();gTypCh.send({type:'broadcast',event:'typing',payload:{u:prof.username}})}});
+document.addEventListener('click',async function(ev){
+ var t=ev.target,g,r;
+ if(g=t.closest('[data-adren]')){r=await sb.rpc('renew_ad',{p_id:g.getAttribute('data-adren')});if(r.error){toast(trErr(r.error));return}toast('İlanın 30 gün daha yayında');renderAds();return}
+ if(g=t.closest('[data-adrp]')){adRp=g.getAttribute('data-adrp');adCx='';renderAds();return}
+ if(t.closest('[data-arno]')){adRp='';renderAds();return}
+ if(g=t.closest('[data-arsend]')){var d=$('arDesc').value.trim();if(d.length<10){$('arErr').textContent='Açıklama en az 10 karakter olmalı ('+d.length+'/10).';return}r=await sb.from('ad_reports').insert({reporter:me.id,ad_id:g.getAttribute('data-arsend'),reason:$('arSel').value,details:d});adRp='';if(r.error){toast(String(r.error.code)==='23505'?'Bu ilanı zaten şikâyet ettin.':trErr(r.error));renderAds();return}toast('Şikâyetin alındı');renderAds();return}
+ if($('v-admin').classList.contains('hidden'))return;
+ if(g=t.closest('[data-arclose]')){r=await sb.rpc('admin_delete_ad_report',{p_id:g.getAttribute('data-arclose')});if(r.error){toast(trErr(r.error));return}toast('Şikâyet kapatıldı');renderAdmin();return}
+ if(g=t.closest('[data-ardel]')){r=await sb.rpc('admin_delete_ad',{p_id:g.getAttribute('data-ardel')});if(r.error){toast(trErr(r.error));return}toast('İlan silindi');renderAdmin()}
+});
 
 /* ---- Başlangıç ---- */
 (async function boot(){
