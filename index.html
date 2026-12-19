@@ -313,9 +313,17 @@ function show(id){if(id!=='v-chat')stopTyping();if(id!=='v-group')stopGTyping();
  [].forEach.call(document.querySelectorAll('[data-t]'),function(b){b.setAttribute('aria-current',b.getAttribute('data-t')===NAVV[id])});window.scrollTo(0,0)}
 function chips(el,sel,attr){el.innerHTML=CATS.map(function(c){return '<button type="button" class="chip" '+attr+'="'+c+'" aria-pressed="'+(sel.indexOf(c)>-1)+'">'+c+'</button>'}).join('')}
 function toggle(arr,c){var i=arr.indexOf(c);if(i>-1)arr.splice(i,1);else arr.push(c)}
+async function loginByUsername(u,pw){
+ var names=['login-with-username','login-with-username-'],st=0;
+ for(var i=0;i<names.length;i++){
+  var r=await sb.functions.invoke(names[i],{body:{username:u,password:pw}});
+  if(!r.error&&r.data)return r.data;
+  st=(r.error&&r.error.context&&r.error.context.status)||'ağ';
+  if(st!==404)break}
+ var e=new Error('fn_unavailable');e.status=st;throw e}
 function trErr(e){var m=((e&&e.message)||'').toLowerCase(),c=((e&&e.code)||'').toLowerCase();
  if(m.indexOf('invalid login')>-1)return 'E-posta/kullanıcı adı veya şifre hatalı.';
- if(m.indexOf('fn_unavailable')>-1)return 'Kullanıcı adıyla giriş şu an kullanılamıyor. E-postanla giriş yapabilirsin.';
+ if(m.indexOf('fn_unavailable')>-1)return 'Kullanıcı adıyla giriş şu an kullanılamıyor'+(e&&e.status?' (kod: '+e.status+')':'')+'. E-postanla giriş yapabilirsin.';
  if(m.indexOf('not confirmed')>-1)return 'E-postanı doğrulaman gerekiyor. Gelen kutunu kontrol et.';
  if(m.indexOf('already registered')>-1||m.indexOf('already been registered')>-1)return 'Bu e-posta zaten kayıtlı. Giriş yapmayı dene.';
  if(m.indexOf('rate limit')>-1||c.indexOf('rate_limit')>-1||m.indexOf('too many')>-1)return 'Çok sık denedin. Biraz bekleyip tekrar dene.';
@@ -353,11 +361,10 @@ $('aGo').onclick=async function(){
   if(mode==='login'){
    if(!mail||!pw){er.textContent='E-posta veya kullanıcı adı ve şifreyi yaz.';return}
    if(mail.indexOf('@')>-1){var r1=await sb.auth.signInWithPassword({email:mail,password:pw});if(r1.error)throw r1.error;await enter(r1.data.user);return}
-   var f1=await sb.functions.invoke('login-with-username',{body:{username:mail,password:pw}});
-   if(f1.error||!f1.data)throw new Error('fn_unavailable');
-   if(f1.data.error==='server')throw new Error('fn_unavailable');
-   if(f1.data.error)throw new Error('Invalid login credentials');
-   var ss=await sb.auth.setSession({access_token:f1.data.access_token,refresh_token:f1.data.refresh_token});if(ss.error)throw ss.error;await enter(ss.data.user);return}
+   var f1=await loginByUsername(mail,pw);
+   if(f1.error==='server'){var se=new Error('fn_unavailable');se.status='sunucu';throw se}
+   if(f1.error)throw new Error('Invalid login credentials');
+   var ss=await sb.auth.setSession({access_token:f1.access_token,refresh_token:f1.refresh_token});if(ss.error)throw ss.error;await enter(ss.data.user);return}
   var fn=$('aFirst').value.trim(),ln=$('aLast').value.trim(),u=$('aUser').value.trim();
   if(!fn||!ln||!mail||!u||!pw){er.textContent='Tüm alanları doldur.';return}
   if(!/^\S+@\S+\.\S+$/.test(mail)){er.textContent='Geçerli bir e-posta yaz.';return}
