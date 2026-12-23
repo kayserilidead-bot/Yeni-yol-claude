@@ -180,7 +180,7 @@ button.mrow{cursor:pointer}
 <h2>İşlenen veriler</h2><p>E-posta, kullanıcı adı, ad, soyad, yaş, profil ve kapak fotoğrafı, biyografi, ilgi alanları, etkinlik, grup ve mesaj bilgileri.</p>
 <h2>Konum</h2><p>Konum izni verirsen yalnızca bulunduğun şehri belirlemek için kullanılır. Konumun kaydedilmez ve başka kullanıcılarla paylaşılmaz.</p>
 <h2>Amaç ve saklama</h2><p>Hizmetin sunulması, güvenliğin sağlanması ve kötüye kullanımın önlenmesi. Veriler güvenli bir sunucuda (Supabase, Frankfurt) saklanır.</p>
-<h2>Haklarınız</h2><p>KVKK madde 11 kapsamında verilerine erişme, düzeltme, silme ve itiraz etme hakkına sahipsin.</p>
+<h2>Haklarınız</h2><p>KVKK madde 11 kapsamında verilerine erişme, düzeltme, silme ve itiraz etme hakkına sahipsin. Profilim sayfasındaki "Verilerimi indir" ile verilerinin bir kopyasını alabilir, "Hesabımı sil" ile hesabını ve verilerini kalıcı olarak silebilirsin.</p>
 <h2>Yaş sınırı</h2><p>Uygulama 18 yaş ve üzeri kullanıcılar içindir.</p></section>
 
 <section id="v-recov" class="hidden"><div class="authbox"><h1>Yeni şifre belirle</h1>
@@ -231,6 +231,9 @@ button.mrow{cursor:pointer}
 <h2>Takvimim</h2><div id="pfAgenda"></div>
  <h2>Geçmiş etkinlikler</h2><div id="pfHist"></div>
  <h2>Engellediklerin</h2><div id="pfBl"></div>
+ <h2>Hesap ve veriler</h2>
+ <div class="r2" style="margin-top:0"><button class="btn" id="bExport" type="button">Verilerimi indir</button><button class="btn" id="bDel" type="button">Hesabımı sil</button></div>
+ <div class="note hidden" id="delBox" style="margin-top:12px"><b>Hesabın kalıcı olarak silinsin mi?</b>Profilin, mesajların, katıldığın ve kurduğun etkinlikler, kurduğun gruplar ve ilanların silinir. Bu işlem geri alınamaz. Onaylamak için kullanıcı adını yaz.<input class="f" id="delTxt" autocomplete="off" autocapitalize="none" aria-label="Kullanıcı adın" style="margin:10px 0"><div class="err" id="delErr" role="alert"></div><div class="btns"><button class="btn" id="delNo" type="button">Vazgeç</button><button class="btn p" id="delGo" type="button">Kalıcı olarak sil</button></div></div>
 </section>
 
 <section id="v-user" class="hidden"><button class="btn" id="uBack" type="button" style="padding:0 18px;margin-bottom:12px">Geri</button><div id="uBox"></div></section>
@@ -910,6 +913,26 @@ document.addEventListener('click',async function(ev){
  if(g=t.closest('[data-arclose]')){r=await sb.rpc('admin_delete_ad_report',{p_id:g.getAttribute('data-arclose')});if(r.error){toast(trErr(r.error));return}toast('Şikâyet kapatıldı');renderAdmin();return}
  if(g=t.closest('[data-ardel]')){r=await sb.rpc('admin_delete_ad',{p_id:g.getAttribute('data-ardel')});if(r.error){toast(trErr(r.error));return}toast('İlan silindi');renderAdmin()}
 });
+
+/* ---- Verilerimi indir / Hesabımı sil ---- */
+async function exportData(){
+ toast('Hazırlanıyor…');
+ var q=await Promise.all([sb.from('events').select('*').eq('owner',me.id),sb.from('event_members').select('event_id,joined_at').eq('user_id',me.id),sb.from('ads').select('*').eq('owner',me.id),sb.from('group_members').select('group_id,role').eq('user_id',me.id),sb.from('messages').select('*').eq('sender',me.id).limit(2000),sb.from('messages').select('*').eq('recipient',me.id).limit(2000),sb.from('ratings').select('*').eq('rater',me.id),sb.from('ratings').select('*').eq('target',me.id),sb.from('friendships').select('friend_id').eq('user_id',me.id),sb.from('notifications').select('*').eq('user_id',me.id).limit(500)]);
+ var d={exported_at:new Date().toISOString(),email:me.email,profile:prof,events_created:q[0].data||[],events_joined:q[1].data||[],ads:q[2].data||[],groups:q[3].data||[],messages_sent:q[4].data||[],messages_received:q[5].data||[],ratings_given:q[6].data||[],ratings_received:q[7].data||[],friends:q[8].data||[],notifications:q[9].data||[]};
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='yeniyol-verilerim.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},3000)}
+$('bExport').onclick=exportData;
+$('bDel').onclick=function(){$('delBox').classList.remove('hidden');$('delTxt').value='';$('delErr').textContent='';$('delTxt').focus()};
+$('delNo').onclick=function(){$('delBox').classList.add('hidden')};
+async function wipeFiles(){
+ for(var b of ['avatars','covers','event-covers']){
+  try{var l=await sb.storage.from(b).list(me.id,{limit:1000}),paths=(l.data||[]).filter(function(x){return x.name}).map(function(x){return me.id+'/'+x.name});if(paths.length)await sb.storage.from(b).remove(paths)}catch(e){}}}
+$('delGo').onclick=async function(){
+ if($('delTxt').value.trim().toLowerCase()!==String(prof.username).toLowerCase()){$('delErr').textContent='Kullanıcı adını doğru yaz.';return}
+ $('delGo').disabled=true;
+ try{await wipeFiles();var r=await sb.rpc('delete_my_account');if(r.error)throw r.error;
+  teardownRealtime();try{await sb.auth.signOut()}catch(e){}
+  me=null;prof=null;$('delBox').classList.add('hidden');setMode('login');show('v-auth');$('aInfo').textContent='Hesabın ve verilerin kalıcı olarak silindi.'}
+ catch(e){$('delErr').textContent=trErr(e)}finally{$('delGo').disabled=false}};
 
 /* ---- Başlangıç ---- */
 (async function boot(){
