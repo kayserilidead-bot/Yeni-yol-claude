@@ -149,6 +149,13 @@ button.mrow{cursor:pointer}
 .cvp img+small{position:relative;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:8px}
 .tick{display:block;text-align:right;font-size:11px;opacity:.7;margin-top:2px;letter-spacing:-2px}
 .tick.rd{opacity:1;color:#9fe3ff}
+.cmt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.cmt.rp{margin-left:18px;border-left:3px solid var(--acc2)}
+.cmt .ch{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.cmt .ch small{color:var(--mute)}
+.cmt p{margin:6px 0;word-break:break-word}
+.cmt .ca{display:flex;gap:12px}
+.ownbadge{background:var(--acc2);color:#000;border-radius:8px;padding:0 6px;font-size:11px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -233,7 +240,7 @@ button.mrow{cursor:pointer}
  <h2>Engellediklerin</h2><div id="pfBl"></div>
  <h2>Hesap ve veriler</h2>
  <div class="r2" style="margin-top:0"><button class="btn" id="bExport" type="button">Verilerimi indir</button><button class="btn" id="bDel" type="button">Hesabımı sil</button></div>
- <div class="note hidden" id="delBox" style="margin-top:12px"><b>Hesabın kalıcı olarak silinsin mi?</b>Profilin, mesajların, katıldığın ve kurduğun etkinlikler, kurduğun gruplar ve ilanların silinir. Bu işlem geri alınamaz. Onaylamak için kullanıcı adını yaz.<input class="f" id="delTxt" autocomplete="off" autocapitalize="none" aria-label="Kullanıcı adın" style="margin:10px 0"><div class="err" id="delErr" role="alert"></div><div class="btns"><button class="btn" id="delNo" type="button">Vazgeç</button><button class="btn p" id="delGo" type="button">Kalıcı olarak sil</button></div></div>
+ <div class="note hidden" id="delBox" style="margin-top:12px"><b>Hesabın kalıcı olarak silinsin mi?</b>Profilin, mesajların, ilanların ve kurduğun etkinlikler silinir. Kurucusu olduğun gruplarda başka üye varsa grup bir üyeye devredilir (önce yetkililer), kimse yoksa grup silinir. Bu işlem geri alınamaz. Onaylamak için kullanıcı adını yaz.<input class="f" id="delTxt" autocomplete="off" autocapitalize="none" aria-label="Kullanıcı adın" style="margin:10px 0"><div class="err" id="delErr" role="alert"></div><div class="btns"><button class="btn" id="delNo" type="button">Vazgeç</button><button class="btn p" id="delGo" type="button">Kalıcı olarak sil</button></div></div>
 </section>
 
 <section id="v-user" class="hidden"><button class="btn" id="uBack" type="button" style="padding:0 18px;margin-bottom:12px">Geri</button><div id="uBox"></div></section>
@@ -522,7 +529,7 @@ async function openDetail(id){
  openEv=e;cx=false;dFrom=lastV==='v-me'?'v-me':'v-home';show('v-detail');renderDetail()}
 async function renderDetail(){
  var e=openEv;if(!e)return;
- var o=await Promise.all([sb.from('profiles').select('username').eq('id',e.owner).single(),sb.from('event_members').select('user_id,profiles(username,first_name,last_name,photo_url)').eq('event_id',e.id),sb.from('ratings').select('target,kind,score').eq('rater',me.id),sb.from('friendships').select('friend_id').eq('user_id',me.id)]);
+ var o=await Promise.all([sb.from('profiles').select('username').eq('id',e.owner).single(),sb.from('event_members').select('user_id,profiles(username,first_name,last_name,photo_url)').eq('event_id',e.id),sb.from('ratings').select('target,kind,score').eq('rater',me.id),sb.from('friendships').select('friend_id').eq('user_id',me.id),sb.from('event_comments').select('*').eq('event_id',e.id).order('created_at').limit(200)]);
  var rm={};(o[2].data||[]).forEach(function(x){rm[x.target+':'+x.kind]=x.score});var own=o[0].data,mem=o[1].data||[],n=mem.length,past=ended(e),joined=mem.some(function(m){return m.user_id===me.id}),mine=e.owner===me.id,full=n>=e.capacity,b;
  if(past)b='<button class="btn p" disabled style="width:100%">Etkinlik sona erdi</button>';
  else if(mine)b=cx?'<div class="note"><b>Etkinlik iptal edilsin mi?</b>Katılımcılara bildirim gider.<div class="btns" style="margin-top:12px"><button class="btn" data-cxno="1" type="button">Vazgeç</button><button class="btn p" data-cx="1" type="button">Evet, iptal et</button></div></div>':'<div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn" data-evedit="1" type="button">Düzenle</button><button class="btn" data-cxask="1" type="button">Etkinliği iptal et</button></div>';
@@ -530,8 +537,9 @@ async function renderDetail(){
  else if(full)b='<button class="btn p" disabled style="width:100%">Kontenjan doldu</button>';
  else b='<button class="btn p" data-join="1" type="button" style="width:100%">Katıl</button>';
  var fl=(past||!(joined||mine))?[]:(o[3].data||[]).map(function(x){return x.friend_id}).filter(function(i){return !mem.some(function(m){return m.user_id===i})}),fpm=await profs(fl),invBlock=fl.length?'<h2>Arkadaşını davet et</h2><div class="row"><select class="f" id="invSel" aria-label="Arkadaş">'+fl.map(function(i){return fpm[i]?'<option value="'+i+'">'+esc(nm(fpm[i])||fpm[i].username)+'</option>':''}).join('')+'</select><button class="btn p" type="button" data-einv="1">Davet gönder</button></div>':'';
+ var cm=o[4].data||[],cpm=await profs(uniq(cm.map(function(c){return c.author}))),cmBlock=cmHTML(e,cm,cpm);
  $('dCard').innerHTML='<article class="evc'+(e.is_big?' big':'')+'">'+eviHTML(e)+'<div class="bd"><p class="meta" style="margin-bottom:6px">'+(own?'Kurucu: '+esc(mine?'Sen':own.username):'')+'<span class="tag" style="float:right">'+esc(e.sub?e.category+' · '+e.sub:e.category)+'</span></p><h2 style="margin:0 0 6px;font-size:22px">'+esc(e.title)+'</h2><p class="m">'+esc((e.venue?e.venue+', ':'')+(e.district?e.district+', ':'')+e.city)+'</p><p class="m">'+esc(fmtDate(e.event_date))+' · '+esc(tr(e))+'</p>'+(e.description?'<p style="margin:10px 0">'+esc(e.description)+'</p>':'')+'<div class="cnt"><span>'+n+' / '+e.capacity+' katılımcı</span><span>'+Math.max(0,e.capacity-n)+' yer var</span></div><div class="bar"><i style="width:'+Math.min(100,Math.round(n/e.capacity*100))+'%"></i></div>'+b+'</div></article><h2>Katılanlar</h2>'+
-  (past&&joined?'<p class="meta" style="margin-bottom:12px">Birlikte katıldığın kişileri puanlayabilirsin.</p>':'')+(mem.length?'<ul class="mem">'+mem.map(function(m){var p=m.profiles||{},nm=((p.first_name||'')+' '+(p.last_name||'')).trim();return '<li><button type="button" class="mrow" data-user="'+m.user_id+'"><span class="av" aria-hidden="true">'+(su(p.photo_url)?'<img alt="" src="'+esc(su(p.photo_url))+'">':esc((p.username||'?').charAt(0).toUpperCase()))+'</span><span><b>'+esc(nm||p.username||'')+'</b>'+(nm?'<small>'+esc(p.username)+'</small>':'')+'</span></button>'+(past&&joined&&m.user_id!==me.id?'<div class="rate"><span class="l">Üyelik puanın</span>'+stars('s',rm[m.user_id+':member']||0,m.user_id)+(m.user_id===e.owner?'<span class="l">Liderlik puanın</span>'+stars('l',rm[m.user_id+':leader']||0,m.user_id):'')+'</div>':'')+'</li>'}).join('')+'</ul>':'<p class="meta">Henüz katılan yok.</p>')+invBlock}
+  (past&&joined?'<p class="meta" style="margin-bottom:12px">Birlikte katıldığın kişileri puanlayabilirsin.</p>':'')+(mem.length?'<ul class="mem">'+mem.map(function(m){var p=m.profiles||{},nm=((p.first_name||'')+' '+(p.last_name||'')).trim();return '<li><button type="button" class="mrow" data-user="'+m.user_id+'"><span class="av" aria-hidden="true">'+(su(p.photo_url)?'<img alt="" src="'+esc(su(p.photo_url))+'">':esc((p.username||'?').charAt(0).toUpperCase()))+'</span><span><b>'+esc(nm||p.username||'')+'</b>'+(nm?'<small>'+esc(p.username)+'</small>':'')+'</span></button>'+(past&&joined&&m.user_id!==me.id?'<div class="rate"><span class="l">Üyelik puanın</span>'+stars('s',rm[m.user_id+':member']||0,m.user_id)+(m.user_id===e.owner?'<span class="l">Liderlik puanın</span>'+stars('l',rm[m.user_id+':leader']||0,m.user_id):'')+'</div>':'')+'</li>'}).join('')+'</ul>':'<p class="meta">Henüz katılan yok.</p>')+invBlock+cmBlock}
 $('dBack').onclick=function(){if(dFrom==='v-me'){renderAgenda();show('v-me')}else show('v-home')};
 document.addEventListener('click',async function(ev){
  var t=ev.target,g;
@@ -701,6 +709,8 @@ async function renderGroup(){
    return prow(p,b)}).join('')+'</ul>';
   if(mg)h+='<h2>Katılma istekleri ('+reqs.length+')</h2>'+(reqs.length?'<ul class="mem">'+reqs.map(function(u){return pm[u]?prow(pm[u],'<button type="button" class="more" data-gapp="'+u+'">Onayla</button><button type="button" class="more" data-grej="'+u+'">Reddet</button>'):''}).join('')+'</ul>':'<p class="meta">Bekleyen istek yok.</p>');
   if(fl.length)h+='<h2>Arkadaşını davet et</h2><div class="row"><select class="f" id="giSel" aria-label="Arkadaş">'+fl.map(function(i){return pm[i]?'<option value="'+i+'">'+esc(nm(pm[i])||pm[i].username)+'</option>':''}).join('')+'</select><button class="btn p" type="button" data-ginv="1">Davet et</button></div>';
+  if(own){var others=mem.filter(function(m){return m.user_id!==me.id&&pm[m.user_id]});
+   if(others.length)h+='<h2>Sahipliği devret</h2>'+(trCf&&pm[trTo]?'<div class="note"><b>Emin misin?</b>'+esc(nm(pm[trTo])||pm[trTo].username)+' grubun yeni kurucusu olacak. Sen yetkili olarak kalırsın ve istersen gruptan ayrılabilirsin.<div class="btns" style="margin-top:12px"><button class="btn" type="button" data-gtrno="1">Vazgeç</button><button class="btn p" type="button" data-gtrgo="1">Evet, devret</button></div></div>':'<div class="row"><select class="f" id="trSel" aria-label="Yeni kurucu">'+others.map(function(m){var q=pm[m.user_id];return '<option value="'+m.user_id+'"'+(m.user_id===trTo?' selected':'')+'>'+esc(nm(q)||q.username)+'</option>'}).join('')+'</select><button class="btn" type="button" data-gtr="1">Devret</button></div>')+'<p class="meta" style="margin-top:6px">Kurucu gruptan ayrılamaz. Ayrılmak için önce sahipliği devret.</p>'}
   if(!own)h+='<button class="btn" type="button" data-gleave="1" style="width:100%;margin-top:24px">Gruptan ayrıl</button>'}
  $('gPeople').innerHTML=h;
  if(isMem){watchGroup(id);startGTyping(id);await loadGMsgs(true);clearInterval(gPoll);gPoll=setInterval(function(){if($('v-group').classList.contains('hidden'))clearInterval(gPoll);else if(!gOk)loadGMsgs(false)},4000)}}
@@ -933,6 +943,38 @@ $('delGo').onclick=async function(){
   teardownRealtime();try{await sb.auth.signOut()}catch(e){}
   me=null;prof=null;$('delBox').classList.add('hidden');setMode('login');show('v-auth');$('aInfo').textContent='Hesabın ve verilerin kalıcı olarak silindi.'}
  catch(e){$('delErr').textContent=trErr(e)}finally{$('delGo').disabled=false}};
+
+/* ---- Etkinlik soru-cevap ve yorumlar ---- */
+var cmRe=null;
+function cmItem(c,cpm,e,rp){
+ var p=cpm[c.author]||{id:c.author,username:'?'},canDel=c.author===me.id||e.owner===me.id||(prof&&prof.is_admin);
+ return '<div class="cmt'+(rp?' rp':'')+'"><div class="ch"><button type="button" class="ulink" data-user="'+c.author+'">'+esc(nm(p)||p.username)+'</button>'+(c.author===e.owner?'<span class="ownbadge">Kurucu</span>':'')+'<small>'+esc(new Date(c.created_at).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}))+'</small></div><p>'+esc(c.body)+'</p><div class="ca">'+(rp?'':'<button type="button" class="more" data-cre="'+c.id+'" data-cname="'+esc(nm(p)||p.username)+'">Yanıtla</button>')+(canDel?'<button type="button" class="more" data-cdel="'+c.id+'">Sil</button>':'')+'</div></div>'}
+function cmHTML(e,cm,cpm){
+ var top=cm.filter(function(c){return !c.parent_id}),by={};cm.forEach(function(c){if(c.parent_id)(by[c.parent_id]=by[c.parent_id]||[]).push(c)});
+ var list=top.length?top.map(function(c){return cmItem(c,cpm,e,false)+(by[c.id]||[]).map(function(r){return cmItem(r,cpm,e,true)}).join('')}).join(''):'<p class="meta">Henüz soru ya da yorum yok. İlk yazan sen ol.</p>';
+ return '<h2>Sorular ve yorumlar</h2>'+list+'<div style="margin-top:12px">'+(cmRe?'<p class="meta" style="margin:0 0 6px"><b>'+esc(cmRe.name)+'</b> kişisine yanıt yazıyorsun <button type="button" class="ulink" data-cno="1">Vazgeç</button></p>':'')+'<textarea class="f" id="cmTxt" maxlength="300" placeholder="'+(cmRe?'Yanıtını yaz':'Soru sor ya da yorum yaz')+'"></textarea><div class="err" id="cmErr" role="alert"></div><button class="btn p" type="button" data-csend="1" style="width:100%;margin-top:8px">Gönder</button></div>'}
+document.addEventListener('click',async function(ev){
+ if($('v-detail').classList.contains('hidden')||!openEv)return;
+ var t=ev.target,g,r;
+ if(g=t.closest('[data-cre]')){cmRe={id:g.getAttribute('data-cre'),name:g.getAttribute('data-cname')};await renderDetail();var x=$('cmTxt');if(x)x.focus();return}
+ if(t.closest('[data-cno]')){cmRe=null;renderDetail();return}
+ if(g=t.closest('[data-cdel]')){r=await sb.from('event_comments').delete().eq('id',g.getAttribute('data-cdel'));if(r.error){toast(trErr(r.error));return}toast('Silindi');renderDetail();return}
+ if(t.closest('[data-csend]')){
+  var b=$('cmTxt').value.trim();if(!b){$('cmErr').textContent='Boş mesaj gönderilemez.';return}
+  r=await sb.from('event_comments').insert({event_id:openEv.id,author:me.id,parent_id:cmRe?cmRe.id:null,body:b});
+  if(r.error){$('cmErr').textContent=String(r.error.message).indexOf('row-level')>-1?'Bu etkinliğe yorum yazamazsın.':trErr(r.error);return}
+  cmRe=null;toast('Gönderildi');renderDetail()}
+});
+
+/* ---- Grubu devretme ---- */
+var trTo='',trCf=false;
+document.addEventListener('click',async function(ev){
+ if($('v-group').classList.contains('hidden')||!gId)return;
+ var t=ev.target,r;
+ if(t.closest('[data-gtr]')){trTo=$('trSel').value;if(!trTo)return;trCf=true;renderGroup();return}
+ if(t.closest('[data-gtrno]')){trCf=false;renderGroup();return}
+ if(t.closest('[data-gtrgo]')){r=await sb.rpc('transfer_group',{p_group:gId,p_to:trTo});trCf=false;if(r.error){toast(trErr(r.error));renderGroup();return}toast('Grubun kurucusu değişti');renderGroup()}
+});
 
 /* ---- Başlangıç ---- */
 (async function boot(){
